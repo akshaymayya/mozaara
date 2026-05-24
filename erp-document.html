@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RE Intelligence Platform — ERP Document</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #0f172a;
+    --secondary: #1e293b;
+    --accent: #3b82f6;
+    --accent2: #8b5cf6;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --card: #1e293b;
+  }
+
+  body {
+    background: var(--primary);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    body { background: #fff; color: #000; font-size: 11px; }
+    .no-print { display: none !important; }
+    .page-break { page-break-before: always; }
+    .card { background: #f8fafc !important; border: 1px solid #e2e8f0 !important; }
+    h1,h2,h3,h4 { color: #0f172a !important; }
+    .section-badge { background: #3b82f6 !important; }
+    td, th { border-color: #e2e8f0 !important; }
+    .tag { border: 1px solid #94a3b8 !important; }
+    a { color: #3b82f6; }
+  }
+
+  /* ── CONTROLS ── */
+  .controls {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    background: rgba(15,23,42,0.97);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ctrl-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .doc-title-sm { color: var(--accent); font-weight: 800; font-size: 14px; letter-spacing: 1px; }
+  .btn-print {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 8px 20px; font-weight: 700; cursor: pointer; font-size: 12px;
+    font-family: 'Inter', sans-serif; letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-print:hover { background: #2563eb; }
+  .btn-sec {
+    background: transparent; color: var(--muted); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 14px; font-size: 11px; cursor: pointer;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-sec:hover { border-color: var(--accent); color: var(--accent); }
+  .toc-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .toc-links a {
+    color: var(--muted); text-decoration: none; font-size: 10px;
+    font-weight: 600; padding: 3px 8px; border-radius: 10px;
+    border: 1px solid var(--border); letter-spacing: 0.5px; text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .toc-links a:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ── DOCUMENT ── */
+  .document { max-width: 900px; margin: 0 auto; padding: 80px 24px 60px; }
+
+  /* Cover Page */
+  .cover {
+    min-height: 100vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    padding: 60px 24px; position: relative;
+  }
+  .cover-bg {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+    background: radial-gradient(ellipse at 20% 50%, rgba(59,130,246,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(139,92,246,0.05) 0%, transparent 60%);
+  }
+  .cover-logo { width: 64px; height: 64px; background: var(--accent); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 24px; }
+  .cover h1 { font-size: clamp(24px,5vw,42px); font-weight: 900; color: #fff; margin-bottom: 10px; line-height: 1.2; }
+  .cover h1 span { color: var(--accent); }
+  .cover-sub { color: var(--muted); font-size: 16px; max-width: 500px; margin: 0 auto 32px; }
+  .cover-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; max-width: 560px; width: 100%; margin-bottom: 40px; }
+  .cover-meta-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .cover-meta-label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .cover-meta-val { color: var(--gold); font-size: 16px; font-weight: 800; }
+  .cover-path { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .cp { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 4px 14px; font-size: 11px; color: var(--accent); font-weight: 600; }
+  .ca { color: var(--muted); }
+  .cover-stamp { margin-top: 40px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--border); padding-top: 16px; width: 100%; text-align: center; }
+
+  /* Sections */
+  .section { margin-bottom: 56px; }
+  .section-header {
+    display: flex; align-items: flex-start; gap: 14px;
+    margin-bottom: 24px; padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-badge {
+    background: var(--accent); color: #fff; min-width: 36px; height: 36px;
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; flex-shrink: 0;
+  }
+  .section-title { font-size: 20px; font-weight: 800; color: #fff; }
+  .section-desc { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+  /* Cards */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 14px; }
+  .card-title { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.8px; display: flex; align-items: center; gap: 6px; }
+  .card-title.gold { color: var(--gold); }
+  .card-title.green { color: var(--green); }
+  .card-title.purple { color: var(--accent2); }
+
+  /* Grids */
+  .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+
+  /* Tables */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { background: #0f172a; color: var(--accent); padding: 9px 12px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Tags */
+  .tag { display: inline-flex; align-items: center; gap: 4px; background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3); color: var(--accent); font-size: 10px; font-weight: 600; padding: 2px 9px; border-radius: 8px; margin: 2px; }
+  .tag.green { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: var(--green); }
+  .tag.gold { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); color: var(--gold); }
+  .tag.purple { background: rgba(139,92,246,0.1); border-color: rgba(139,92,246,0.3); color: var(--accent2); }
+  .tag.red { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: var(--red); }
+
+  /* Highlight boxes */
+  .hl { border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  .hl.blue { background: rgba(59,130,246,0.06); border: 1px solid rgba(59,130,246,0.2); }
+  .hl.gold { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.2); }
+  .hl.green { background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.2); }
+  .hl.red { background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.2); }
+  .hl.purple { background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.2); }
+  .hl-title { font-weight: 700; font-size: 12px; margin-bottom: 6px; }
+  .hl.blue .hl-title { color: var(--accent); }
+  .hl.gold .hl-title { color: var(--gold); }
+  .hl.green .hl-title { color: var(--green); }
+  .hl.red .hl-title { color: var(--red); }
+  .hl.purple .hl-title { color: var(--accent2); }
+
+  /* API blocks */
+  .api-block { background: #0a1628; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; font-family: 'Courier New', monospace; }
+  .api-name { color: var(--accent); font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .api-url { color: var(--green); font-size: 11px; word-break: break-all; margin-bottom: 6px; }
+  .api-detail { color: var(--muted); font-size: 11px; }
+  .api-cost { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; font-family: 'Inter', sans-serif; }
+  .api-cost.free { background: rgba(16,185,129,0.15); color: var(--green); }
+  .api-cost.paid { background: rgba(245,158,11,0.15); color: var(--gold); }
+  .api-cost.freemium { background: rgba(59,130,246,0.15); color: var(--accent); }
+
+  /* Flow */
+  .flow-step { display: flex; gap: 14px; margin-bottom: 16px; align-items: flex-start; }
+  .flow-num { width: 28px; height: 28px; min-width: 28px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #fff; margin-top: 2px; }
+  .flow-content h4 { color: #fff; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .flow-content p { color: var(--muted); font-size: 12px; }
+
+  /* Data field list */
+  .field-group { margin-bottom: 20px; }
+  .field-group-title { color: var(--gold); font-weight: 700; font-size: 12px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .field-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
+  .field-item { background: #0f172a; border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; }
+  .field-item-name { color: var(--text); font-size: 12px; font-weight: 600; }
+  .field-item-src { color: var(--muted); font-size: 10px; margin-top: 1px; }
+  .field-item-type { float: right; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-top: 1px; }
+  .t-free { background: rgba(16,185,129,0.15); color: var(--green); }
+  .t-api { background: rgba(59,130,246,0.15); color: var(--accent); }
+  .t-scrape { background: rgba(245,158,11,0.15); color: var(--gold); }
+  .t-manual { background: rgba(139,92,246,0.15); color: var(--accent2); }
+
+  /* Module cards */
+  .module { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .module-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .module-name { font-weight: 700; font-size: 14px; color: #fff; }
+  .module-priority { font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 10px; }
+  .p-critical { background: rgba(239,68,68,0.15); color: var(--red); }
+  .p-high { background: rgba(245,158,11,0.15); color: var(--gold); }
+  .p-medium { background: rgba(59,130,246,0.15); color: var(--accent); }
+
+  /* Schema block */
+  .schema { background: #060d1a; border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-family: 'Courier New', monospace; font-size: 11px; color: #93c5fd; overflow-x: auto; white-space: pre; margin-bottom: 14px; }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+  /* Footer */
+  .doc-footer { text-align: center; padding: 40px 0 20px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--border); }
+
+  ul.doc-list { padding-left: 20px; }
+  ul.doc-list li { margin-bottom: 5px; color: var(--text); font-size: 13px; }
+  ul.doc-list li strong { color: var(--gold); }
+
+  .pg { page-break-before: always; padding-top: 20px; }
+</style>
+</head>
+<body>
+
+<!-- CONTROLS (no-print) -->
+<div class="controls no-print">
+  <div class="ctrl-left">
+    <span class="doc-title-sm">◆ RE INTELLIGENCE ERP</span>
+    <nav class="toc-links">
+      <a href="#s1">Overview</a>
+      <a href="#s2">Modules</a>
+      <a href="#s3">Data Fields</a>
+      <a href="#s4">APIs</a>
+      <a href="#s5">Schema</a>
+      <a href="#s6">Architecture</a>
+      <a href="#s7">Workflow</a>
+      <a href="#s8">Revenue</a>
+      <a href="#s9">Compliance</a>
+      <a href="#s10">Roadmap</a>
+    </nav>
+  </div>
+  <button class="btn-print" onclick="window.print()">🖨 Download / Print PDF</button>
+</div>
+
+<div class="document">
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- COVER PAGE -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-bg"></div>
+  <div class="cover-logo">🏢</div>
+  <h1>Real Estate<br><span>Intelligence Platform</span></h1>
+  <p class="cover-sub">Complete Enterprise Resource Planning (ERP) Document — Product Architecture, Data Fields, Real Government APIs, System Modules, and Implementation Roadmap</p>
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Document Type</div>
+      <div class="cover-meta-val">ERP Spec</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Version</div>
+      <div class="cover-meta-val">v1.0 MVP</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Prepared</div>
+      <div class="cover-meta-val">May 2025</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Market Focus</div>
+      <div class="cover-meta-val">India</div>
+    </div>
+  </div>
+  <div class="cover-path">
+    <span class="cp">📍 Mangalore</span><span class="ca">→</span>
+    <span class="cp">🏙 Karnataka</span><span class="ca">→</span>
+    <span class="cp">🌊 South India</span><span class="ca">→</span>
+    <span class="cp">🇮🇳 Pan-India</span><span class="ca">→</span>
+    <span class="cp">🌍 Global</span>
+  </div>
+  <div class="cover-stamp">CONFIDENTIAL — INTERNAL PRODUCT DOCUMENT | Real Estate Intelligence Terminal (REIT) Platform</div>
+</div>
+
+<hr>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SECTION 1: PRODUCT OVERVIEW -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="section" id="s1">
+  <div class="section-header">
+    <div class="section-badge">1</div>
+    <div>
+      <div class="section-title">Product Overview</div>
+      <div class="section-desc">What we are building and why it exists</div>
+    </div>
+  </div>
+
+  <div class="hl blue">
+    <div class="hl-title">🎯 One-Line Definition</div>
+    <p>A <strong>Bloomberg Terminal for Indian Commercial Real Estate</strong> — where any user types a property address, REIT name, or city and gets every financial, legal, locational, and risk data point in one unified screen, sourced from real government APIs and structured data pipelines.</p>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">❌ Problem We Solve</div>
+      <ul class="doc-list">
+        <li>REIT data scattered across NSE/BSE, SEBI, annual reports</li>
+        <li>Commercial property prices vary broker-to-broker with no standard</li>
+        <li>No platform compares rental yields across Tier-2 cities</li>
+        <li>Warehouse/cold storage availability is entirely phone-call based</li>
+        <li>Banks manually underwrite commercial property loans with no AVM tool</li>
+        <li>NRIs have zero transparent data source for Indian commercial RE</li>
+        <li>Government infrastructure data (PM Gati Shakti) not investor-readable</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title green">✅ What We Provide</div>
+      <ul class="doc-list">
+        <li>Single search → complete property intelligence report</li>
+        <li>Live REIT data from NSE + SEBI filings</li>
+        <li>Rental yield comparison across cities and asset types</li>
+        <li>Warehouse discovery map with real logistics data</li>
+        <li>Financial tools: yield calculator, deal underwriter, tax optimizer</li>
+        <li>Risk scores using 50+ data points per property</li>
+        <li>Infrastructure alerts from PM Gati Shakti public data</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title gold">👥 Who Uses This Platform</div>
+    <div class="tbl-wrap">
+    <table>
+      <tr><th>User Type</th><th>What They Need</th><th>What They Pay</th></tr>
+      <tr><td><strong>Retail REIT Investors</strong></td><td>REIT comparison, yield, risk, tax clarity</td><td>₹299–999/month</td></tr>
+      <tr><td><strong>HNI / NRI Investors</strong></td><td>Commercial property intelligence, deal analysis</td><td>₹999–4,999/month</td></tr>
+      <tr><td><strong>Real Estate Brokers</strong></td><td>Market data, comparable transactions, client reports</td><td>₹2,999–9,999/month</td></tr>
+      <tr><td><strong>Developers</strong></td><td>Demand data, competitor pricing, land analytics</td><td>₹10,000–50,000/month</td></tr>
+      <tr><td><strong>Banks / NBFCs</strong></td><td>Property valuation for loan underwriting (AVM)</td><td>₹5L–1Cr/year</td></tr>
+      <tr><td><strong>REIT Fund Managers</strong></td><td>Portfolio analytics, benchmarking, investor reports</td><td>₹10L–2Cr/year</td></tr>
+      <tr><td><strong>Logistics Businesses</strong></td><td>Warehouse finder, cold storage map, rent comparison</td><td>₹5,000–25,000/month</td></tr>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SECTION 2: ERP MODULES -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="section pg" id="s2">
+  <div class="section-header">
+    <div class="section-badge">2</div>
+    <div>
+      <div class="section-title">ERP System Modules</div>
+      <div class="section-desc">Every functional module of the platform</div>
+    </div>
+  </div>
+
+  <div class="hl gold">
+    <div class="hl-title">🗂 Total Modules: 12</div>
+    <p>The platform is structured into 12 core modules. Each module has its own data sources, user-facing features, and revenue contribution. Build in order of priority.</p>
+  </div>
+
+  <!-- M1 -->
+  <div class="module">
+    <div class="module-header">
+      <span class="module-name">📊 Module 1 — REIT Intelligence Engine</span>
+      <span class="module-priority p-critical">CRITICAL — Build First</span>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:10px">The core module. Tracks all listed Indian REITs in real time. Pulls data from NSE, BSE, SEBI, and annual report filings. Displays every financial metric a REIT investor needs.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="tag">REIT Price & NAV</span><span class="tag">Distribution Yield</span><span class="tag">WALB Tracker</span>
+      <span class="tag">Occupancy Rate</span><span class="tag">Debt Ratios</span><span class="tag">Tenant List</span>
+      <span class="tag">Property Portfolio Map</span><span class="tag">Quarterly Filing Alerts</span><span class="tag">REIT Comparison Tool</span>
+    </div>
+  </div>
+
+  <!-- M2 -->
+  <div class="module">
+    <div class="module-header">
+      <span class="module-name">🏢 Module 2 — Commercial Property Database</span>
+      <span class="module-priority p-critical">CRITICAL — Build First</span>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:10px">Central database of commercial properties. Supports text search (address, name) as well as **spatial search via Google Maps coordinates (Lat, Lng) and interactive map pin-drops** for unnamed land parcels. Pulls from RERA, state registries, municipality data, and government APIs.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="tag">Property Search</span><span class="tag">Coordinate-based Lookup</span><span class="tag">RERA Status</span><span class="tag">Ownership Records</span>
+      <span class="tag">OC/CC Status</span><span class="tag">Floor Plans</span><span class="tag">Transaction History</span>
+      <span class="tag">Encumbrance Status</span><span class="tag">Title Clarity Score</span>
+    </div>
+  </div>
+
+  <!-- M3 -->
+  <div class="module">
+    <div class="module-header">
+      <span class="module-name">💰 Module 3 — Financial Analytics Engine</span>
+      <span class="module-priority p-critical">CRITICAL — Build First</span>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:10px">Calculates all financial metrics per property or REIT. The core intelligence layer. This is what makes the platform "financial" not just "informational".</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="tag">Gross/Net Yield Calculator</span><span class="tag">Cap Rate</span><span class="tag">IRR / NPV</span>
+      <span class="tag">Cash-on-Cash Return</span><span class="tag">Deal Underwriter</span><span class="tag">After-Tax Yield</span>
+      <span class="tag">Asset Class Comparison</span><span class="tag">EMI Calculator</span>
+    </div>
+  </div>
+
+  <!-- M4 -->
+  <div class="module">
+    <div class="module-header">
+      <span class="module-name">📍 Module 4 — Location Intelligence & Maps</span>
+      <span class="module-priority p-high">HIGH — Build Second</span>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:10px">GIS-based map layer showing properties, infrastructure, industrial zones, and transport links using PM Gati Shakti public data and Google Maps API. **Users can tap/double-click on any unnamed location to fetch nearby infrastructure developments and transaction histories.** For free users, a map preview with basic distance stats is shown, but complete details are held back behind a subscription barrier.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="tag">Interactive Pin-Drop Map</span><span class="tag">Infrastructure Proximity Scan</span><span class="tag">Radius-based Development Query</span>
+      <span class="tag">Paywalled Detailed Dossiers</span><span class="tag">Industrial Zone Boundaries</span><span class="tag">Flood Zone Layer</span>
+    </div>
+  </div>
+
+  <!-- M5 -->
+  <div class="module">
+    <div class="module-header">
+      <span class="module-name">🏭 Module 5 — Warehouse & Cold Storage Finder</span>
+      <span class="module-priority p-high">HIGH — Build Second</span>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:10px">India's first searchable warehouse and cold storage database. Businesses can filter by city, size, temperature range, connectivity, and rent range.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="tag">Warehouse Availability</span><span class="tag">Cold Storage Map</span><span class="tag">3PL Directory</span>
+      <span class="tag">Rent Comparison</span><span class="tag">Specifications</span><span class="tag">Connectivity Score</span>
+    </div>
+  </div>
+
+  <!-- M6 -->
+  <div class="module">
+    <div class="module-header">
+      <span class="module-name">⚠️ Module 6 — Risk Scoring Engine</span>
+      <span class="module-priority p-high">HIGH — Build Second</span>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:10px">Automatically scores every property and REIT on 8 risk dimensions using real data. Output: 1–10 risk score with breakdown. Core value-add over existing platforms.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="tag">Overall Risk Score</span><span class="tag">Tenant Default Risk</span><span class="tag">Vacancy Risk</span>
+      <span class="tag">Liquidity Risk</span><span class="tag">Disaster Risk</span><span class="tag">Regulatory Risk</span><span class="tag">Debt Risk</span>
+    </div>
+  </div>
+
+  <!-- M7 -->
+  <div class="module">
+    <div class="module-header">
+      <span class="module-name">🚧 Module 7 — Infrastructure Alert System</span>
+      <span class="module-priority p-high">HIGH — Unique Differentiator</span>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:10px">Monitors PM Gati Shakti, KIADB, NMPT, NHAI announcements. Alerts users when new infrastructure is announced within X km of their tracked properties. No competitor has this.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="tag">PM Gati Shakti Feed</span><span class="tag">KIADB Notifications</span><span class="tag">Port Expansion Alerts</span>
+      <span class="tag">Highway Projects</span><span class="tag">Property Impact Score</span>
+    </div>
+  </div>
+
+  <!-- M8 -->
+  <div class="module">
+    <div class="module-header">
+      <span class="module-name">🏦 Module 8 — Financing Intelligence</span>
+      <span class="module-priority p-medium">MEDIUM — Build Third</span>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:10px">Compares commercial property loan rates across banks. Shows LTV, EMI, eligibility. Connects users to lenders (monetization opportunity).</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="tag">Bank Rate Comparison</span><span class="tag">LTV Calculator</span><span class="tag">EMI Simulator</span>
+      <span class="tag">NBFC vs Bank Comparison</span><span class="tag">Loan Eligibility Check</span>
+    </div>
+  </div>
+
+  <!-- M9 -->
+  <div class="module">
+    <div class="module-header">
+      <span class="module-name">🧾 Module 9 — Tax Intelligence</span>
+      <span class="module-priority p-medium">MEDIUM — Build Third</span>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:10px">Shows after-tax yield for every investment. Calculates GST, TDS, LTCG, STCG impact. Shows ownership structure optimization (individual vs HUF vs Pvt Ltd).</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="tag">After-Tax Yield Calculator</span><span class="tag">GST on Rent</span><span class="tag">LTCG/STCG Impact</span>
+      <span class="tag">Ownership Optimizer</span><span class="tag">Depreciation Benefits</span>
+    </div>
+  </div>
+
+  <!-- M10 -->
+  <div class="module">
+    <div class="module-header">
+      <span class="module-name">📋 Module 10 — Portfolio Tracker</span>
+      <span class="module-priority p-medium">MEDIUM — Build Third</span>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:10px">Users add their properties and REIT holdings. Platform tracks total portfolio yield, value, lease expiries, and generates monthly income reports.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="tag">Portfolio Dashboard</span><span class="tag">Total Income Tracker</span><span class="tag">Lease Expiry Alerts</span>
+      <span class="tag">Net Worth Calculator</span><span class="tag">Monthly Reports</span>
+    </div>
+  </div>
+
+  <!-- M11 -->
+  <div class="module">
+    <div class="module-header">
+      <span class="module-name">📰 Module 11 — Newsletter & Macro-Trend Engine</span>
+      <span class="module-priority p-critical">PHASE 1 CORE — Build First</span>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:10px">The core user acquisition layer. Scrapes and detects macroeconomic developments, infrastructure announcements, MNC office setups, and industrial growth indices. Auto-generates trust-building, generalized city-wide newsletters (free) with source citations, showing indirect property demand spikes.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="tag">PIB & Govt Announcement Scraper</span><span class="tag">MNC Office & Hirings Tracker</span><span class="tag">AI Growth Summarizer</span>
+      <span class="tag">City Demand Trend Index</span><span class="tag">Interactive Demand Heatmap</span><span class="tag">Free Lead-Gen Newsletter</span>
+    </div>
+  </div>
+
+  <!-- M12 -->
+  <div class="module">
+    <div class="module-header">
+      <span class="module-name">🔌 Module 12 — API & Data Marketplace</span>
+      <span class="module-priority p-medium">MEDIUM — Enterprise Revenue</span>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:10px">Expose our cleaned, structured data via API to banks, NBFCs, insurance companies, and global institutions. Highest margin revenue stream.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="tag">REST API Access</span><span class="tag">Bulk Data Export</span><span class="tag">Custom Data Feeds</span>
+      <span class="tag">White-label Dashboard</span><span class="tag">Webhook Alerts</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SECTION 3: COMPLETE DATA FIELDS -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="section pg" id="s3">
+  <div class="section-header">
+    <div class="section-badge">3</div>
+    <div>
+      <div class="section-title">Complete Data Fields Master List</div>
+      <div class="section-desc">Every data point collected, its source, and how it is obtained</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+    <span class="tag free">🟢 FREE Gov API</span>
+    <span class="tag gold">🟡 Freemium/Scrape</span>
+    <span class="tag purple">🟣 Manual Collection</span>
+    <span class="tag" style="background:rgba(59,130,246,0.1);color:var(--accent)">🔵 Paid API</span>
+  </div>
+
+  <!-- Group A -->
+  <div class="field-group">
+    <div class="field-group-title">A. PROPERTY IDENTIFICATION & LEGAL</div>
+    <div class="field-list">
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">RERA Registration Number</div><div class="field-item-src">Source: State RERA Portals</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">RERA Project Status</div><div class="field-item-src">Source: State RERA Portals</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Occupancy Certificate (OC)</div><div class="field-item-src">Source: BBMP / Municipality API</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Completion Certificate (CC)</div><div class="field-item-src">Source: Municipality portals</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Land Record / Khasra</div><div class="field-item-src">Source: Bhoomi (Karnataka) API</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Property Tax Payment Status</div><div class="field-item-src">Source: BBMP / MCC portal</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Encumbrance Certificate</div><div class="field-item-src">Source: Karnataka Registration Dept</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Circle Rate (Stamp Duty Value)</div><div class="field-item-src">Source: IGR Karnataka / State SRO</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Property Owner Details</div><div class="field-item-src">Source: Land Registry / Bhoomi</div></div>
+      <div class="field-item"><span class="field-item-type t-scrape">SCRAPE</span><div class="field-item-name">Court Cases / Disputes</div><div class="field-item-src">Source: eCourts API / NIC</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">FSI / FAR Allowed</div><div class="field-item-src">Source: Municipal zoning data</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Zone Classification (CZ/IL/R)</div><div class="field-item-src">Source: Town Planning dept</div></div>
+    </div>
+  </div>
+
+  <!-- Group B -->
+  <div class="field-group">
+    <div class="field-group-title">B. FINANCIAL METRICS</div>
+    <div class="field-list">
+      <div class="field-item"><span class="field-item-type t-free">CALC</span><div class="field-item-name">Gross Rental Yield</div><div class="field-item-src">Calculated: Annual Rent ÷ Market Value</div></div>
+      <div class="field-item"><span class="field-item-type t-free">CALC</span><div class="field-item-name">Net Rental Yield</div><div class="field-item-src">Calculated: (Rent - Expenses) ÷ Value</div></div>
+      <div class="field-item"><span class="field-item-type t-free">CALC</span><div class="field-item-name">Cap Rate</div><div class="field-item-src">Calculated: NOI ÷ Property Value</div></div>
+      <div class="field-item"><span class="field-item-type t-free">CALC</span><div class="field-item-name">IRR (5yr / 10yr)</div><div class="field-item-src">Calculated: DCF model</div></div>
+      <div class="field-item"><span class="field-item-type t-free">CALC</span><div class="field-item-name">Cash-on-Cash Return</div><div class="field-item-src">Calculated: Annual Cash ÷ Cash Invested</div></div>
+      <div class="field-item"><span class="field-item-type t-free">CALC</span><div class="field-item-name">Equity Multiple</div><div class="field-item-src">Calculated: Total Return ÷ Equity In</div></div>
+      <div class="field-item"><span class="field-item-type t-free">CALC</span><div class="field-item-name">After-Tax Yield</div><div class="field-item-src">Calculated: Net Yield × (1 - Tax Rate)</div></div>
+      <div class="field-item"><span class="field-item-type t-free">CALC</span><div class="field-item-name">Break-Even Occupancy</div><div class="field-item-src">Calculated: Fixed Costs ÷ Total Rent</div></div>
+      <div class="field-item"><span class="field-item-type t-free">CALC</span><div class="field-item-name">Payback Period</div><div class="field-item-src">Calculated: Value ÷ Annual NOI</div></div>
+      <div class="field-item"><span class="field-item-type t-free">CALC</span><div class="field-item-name">DSCR</div><div class="field-item-src">Calculated: NOI ÷ Annual Debt Service</div></div>
+    </div>
+  </div>
+
+  <!-- Group C -->
+  <div class="field-group">
+    <div class="field-group-title">C. REIT-SPECIFIC DATA</div>
+    <div class="field-list">
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">REIT Unit Price (Live)</div><div class="field-item-src">Source: NSE / BSE Public API</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">NAV per Unit</div><div class="field-item-src">Source: SEBI REIT Filings</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Distribution per Unit</div><div class="field-item-src">Source: NSE Corporate Actions</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Distribution Yield</div><div class="field-item-src">Calculated: DPU ÷ Market Price</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Total AUM</div><div class="field-item-src">Source: SEBI / Annual Reports</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Occupancy Rate (Portfolio)</div><div class="field-item-src">Source: REIT Quarterly Reports</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">WALB (Lease Balance)</div><div class="field-item-src">Source: REIT Annual Reports</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Top 10 Tenants</div><div class="field-item-src">Source: REIT Investor Presentation</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Debt-to-Asset Ratio</div><div class="field-item-src">Source: REIT Balance Sheet</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Promoter / FII Holding %</div><div class="field-item-src">Source: NSE Shareholding Data</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Premium/Discount to NAV</div><div class="field-item-src">Calculated: (Price - NAV) ÷ NAV</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Sector / Geography Mix</div><div class="field-item-src">Source: REIT Annual Reports</div></div>
+    </div>
+  </div>
+
+  <!-- Group D -->
+  <div class="field-group">
+    <div class="field-group-title">D. LOCATION & INFRASTRUCTURE</div>
+    <div class="field-list">
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Distance from Port</div><div class="field-item-src">Source: PM Gati Shakti Public / Google Maps API</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Distance from Highway</div><div class="field-item-src">Source: PM Gati Shakti / NHAI data</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Distance from Airport</div><div class="field-item-src">Source: PM Gati Shakti / AAI data</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Railway Connectivity</div><div class="field-item-src">Source: Indian Railways / Open Rail API</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Industrial Zone Status</div><div class="field-item-src">Source: KIADB / data.gov.in</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">SEZ Status</div><div class="field-item-src">Source: Ministry of Commerce SEZ API</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Flood Zone</div><div class="field-item-src">Source: NDMA / Bhuvan (ISRO) API</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Upcoming Infrastructure</div><div class="field-item-src">Source: PM Gati Shakti Public Portal</div></div>
+      <div class="field-item"><span class="field-item-type t-scrape">SCRAPE</span><div class="field-item-name">Air Quality Index</div><div class="field-item-src">Source: CPCB API (data.gov.in)</div></div>
+      <div class="field-item"><span class="field-item-type t-scrape">SCRAPE</span><div class="field-item-name">Google Maps Foot Traffic</div><div class="field-item-src">Source: Google Places API</div></div>
+    </div>
+  </div>
+
+  <!-- Group E -->
+  <div class="field-group">
+    <div class="field-group-title">E. RENTAL & MARKET DATA</div>
+    <div class="field-list">
+      <div class="field-item"><span class="field-item-type t-manual">MANUAL</span><div class="field-item-name">Asking Rent per Sq Ft</div><div class="field-item-src">Source: Broker calls + listing scraping</div></div>
+      <div class="field-item"><span class="field-item-type t-scrape">SCRAPE</span><div class="field-item-name">Transacted Rent</div><div class="field-item-src">Source: MagicBricks / 99acres scrape</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Stamp Duty Transactions</div><div class="field-item-src">Source: IGR State Registration APIs</div></div>
+      <div class="field-item"><span class="field-item-type t-manual">MANUAL</span><div class="field-item-name">Vacancy Rate</div><div class="field-item-src">Source: Broker network + field survey</div></div>
+      <div class="field-item"><span class="field-item-type t-scrape">SCRAPE</span><div class="field-item-name">Comparable Transactions</div><div class="field-item-src">Source: PropStack API / scraping</div></div>
+      <div class="field-item"><span class="field-item-type t-manual">MANUAL</span><div class="field-item-name">Rental Trend (1/3/5yr)</div><div class="field-item-src">Source: Own database over time</div></div>
+    </div>
+  </div>
+
+  <!-- Group F -->
+  <div class="field-group">
+    <div class="field-group-title">F. MACROECONOMIC INDICATORS</div>
+    <div class="field-list">
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">RBI Repo Rate</div><div class="field-item-src">Source: RBI API / data.gov.in</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">10-Year G-Sec Yield</div><div class="field-item-src">Source: RBI / NSE Bond API</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">CPI Inflation Rate</div><div class="field-item-src">Source: RBI / MOSPI data.gov.in</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">State GDP Growth</div><div class="field-item-src">Source: MOSPI / data.gov.in</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">FDI in Real Estate</div><div class="field-item-src">Source: DPIIT / data.gov.in</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">Port Cargo Volume</div><div class="field-item-src">Source: NMPT / Ministry of Ports API</div></div>
+    </div>
+  </div>
+
+  <!-- Group G -->
+  <div class="field-group">
+    <div class="field-group-title">G. WAREHOUSE & LOGISTICS SPECIFIC</div>
+    <div class="field-list">
+      <div class="field-item"><span class="field-item-type t-manual">MANUAL</span><div class="field-item-name">Available Warehouse Area</div><div class="field-item-src">Source: Direct outreach to owners</div></div>
+      <div class="field-item"><span class="field-item-type t-manual">MANUAL</span><div class="field-item-name">Clear Height (metres)</div><div class="field-item-src">Source: Site survey / owner data</div></div>
+      <div class="field-item"><span class="field-item-type t-manual">MANUAL</span><div class="field-item-name">Floor Load Capacity</div><div class="field-item-src">Source: Structural certificate</div></div>
+      <div class="field-item"><span class="field-item-type t-manual">MANUAL</span><div class="field-item-name">Cold Storage Capacity</div><div class="field-item-src">Source: NHB / NCCD cold chain data</div></div>
+      <div class="field-item"><span class="field-item-type t-free">FREE</span><div class="field-item-name">FSSAI Approval Status</div><div class="field-item-src">Source: FSSAI Licensing Portal API</div></div>
+      <div class="field-item"><span class="field-item-type t-scrape">SCRAPE</span><div class="field-item-name">Fire NOC Status</div><div class="field-item-src">Source: State Fire Dept portals</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SECTION 4: REAL GOVERNMENT APIs -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="section pg" id="s4">
+  <div class="section-header">
+    <div class="section-badge">4</div>
+    <div>
+      <div class="section-title">Real Government & Public APIs</div>
+      <div class="section-desc">Every real API you can use — with URLs, cost, and what data it provides</div>
+    </div>
+  </div>
+
+  <div class="hl green">
+    <div class="hl-title">✅ Good News — Most Core Data is FREE</div>
+    <p>India's government has opened significant data through data.gov.in, API Setu, PM Gati Shakti Public, NSE/BSE public APIs, and state portals. You can build a fully functional MVP using mostly free or low-cost APIs.</p>
+  </div>
+
+  <div class="card-title" style="margin-bottom:12px;font-size:13px">🏛 TIER 1 — Core Government APIs (Free)</div>
+
+  <div class="api-block">
+    <div class="api-name">1. data.gov.in — Open Government Data Platform</div>
+    <div class="api-url">https://www.data.gov.in/apis</div>
+    <div class="api-detail">India's primary open data portal. Register free → get API key → access 1,000+ datasets. Relevant datasets: Property Registration, Land Records, KIADB Industrial Data, Port Statistics, Infrastructure Projects, Air Quality (CPCB), State GDP, FDI Data, Cold Storage Statistics.</div>
+    <span class="api-cost free">FREE — API key after registration</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">2. API Setu — MeitY Government API Platform</div>
+    <div class="api-url">https://www.apisetu.gov.in</div>
+    <div class="api-detail">Ministry of Electronics & IT's unified API gateway. Provides verified government data including: Aadhaar-linked property verification, driving license, GST, MCA company data, DigiLocker document verification. Use for owner KYC and entity verification.</div>
+    <span class="api-cost free">FREE — Government issued</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">3. PM GatiShakti Public Portal</div>
+    <div class="api-url">https://pmgatishakti.gov.in (Public access launched Oct 2024)</div>
+    <div class="api-detail">230+ geospatial datasets on roads, railways, ports, airports, warehouses, utilities, industrial zones. Private companies now have access. Build infrastructure overlay maps, property proximity scoring, and alert systems using this data. Powered by BISAG-N / NGDR.</div>
+    <span class="api-cost free">FREE — Query-based access for private entities</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">4. NSE India Public API</div>
+    <div class="api-url">https://www.nseindia.com (Public endpoints) / npm: stock-nse-india</div>
+    <div class="api-detail">Live REIT unit prices, historical data, shareholding patterns, corporate actions (distributions), financial results. All 4 Indian REITs listed: EMBASSY, MINDSPACE, BROOKFIELD, NEXUS. Use unofficial NSE API library (stock-nse-india on GitHub) for free access or pay for official data feed.</div>
+    <span class="api-cost freemium">FREEMIUM — Unofficial free / Official ₹20L/year</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">5. SEBI REIT Filings Portal</div>
+    <div class="api-url">https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognisedFpi=yes</div>
+    <div class="api-detail">All REIT quarterly reports, annual reports, NAV declarations, distribution announcements, and regulatory filings. Public access, no API key needed — scrape or parse PDFs using Python. Contains: NAV, portfolio occupancy, financials, distribution history.</div>
+    <span class="api-cost free">FREE — Public filings, scraping allowed</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">6. Karnataka RERA Portal</div>
+    <div class="api-url">https://rera.karnataka.gov.in</div>
+    <div class="api-detail">All RERA-registered projects in Karnataka. Data includes: registration number, project details, developer info, approvals, completion status, quarterly progress reports. Public portal — scrape project data or use third-party RERA APIs (Surepass, DecentrEstate).</div>
+    <span class="api-cost free">FREE — Public portal / ₹2–5/query via Surepass API</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">7. Bhoomi — Karnataka Land Records</div>
+    <div class="api-url">https://landrecords.karnataka.gov.in</div>
+    <div class="api-detail">Karnataka's digitized land records system. Access: RTC (Record of Rights, Tenancy, Cultivation), mutation records, ownership history, survey numbers, land classification. Free public access — scrape or use official Kaveri API for property registration data.</div>
+    <span class="api-cost free">FREE — Public portal</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">8. Kaveri Online Services — Karnataka IGR</div>
+    <div class="api-url">https://kaverionline.karnataka.gov.in</div>
+    <div class="api-detail">Karnataka's Inspector General of Registration. Access: Encumbrance Certificate (EC), stamp duty paid transactions, circle rates, property sale deed details. This is how you get ACTUAL TRANSACTED PRICES — the holy grail of property data. Free public portal.</div>
+    <span class="api-cost free">FREE — Public portal, scraping possible</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">9. RBI Data API</div>
+    <div class="api-url">https://www.rbi.org.in/Scripts/PublicationsView.aspx / DBIE API</div>
+    <div class="api-detail">Reserve Bank of India's Database on Indian Economy (DBIE). Access: Repo rate, bank lending rates, housing price index, CPI, inflation data, NRI remittances, FDI inflows. All macro indicators needed for the platform. Official REST API available.</div>
+    <span class="api-cost free">FREE — Official government API</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">10. Ministry of Ports — NMPT / Port Data</div>
+    <div class="api-url">https://www.newmangalore-port.gov.in / data.gov.in port datasets</div>
+    <div class="api-detail">New Mangalore Port Trust (NMPT) publishes cargo data, traffic statistics, berth utilization. Critical for Mangalore industrial RE analytics. Also Ministry of Ports on data.gov.in has national port statistics for all 12 major ports.</div>
+    <span class="api-cost free">FREE — Government published data</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">11. CPCB Air Quality API</div>
+    <div class="api-url">https://app.cpcbccr.com/ccr/#/caaqm-dashboard-all / data.gov.in CPCB datasets</div>
+    <div class="api-detail">Central Pollution Control Board. Real-time AQI data for cities and industrial zones. Use for environmental risk scoring of properties.</div>
+    <span class="api-cost free">FREE — data.gov.in API key</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">12. NDMA / Bhuvan — Disaster Risk Data</div>
+    <div class="api-url">https://bhuvan.nrsc.gov.in (ISRO's Geoportal)</div>
+    <div class="api-detail">ISRO's national geospatial portal. Flood zone maps, earthquake risk zones, landslide susceptibility maps. Use for natural disaster risk scoring per property. WMS/WFS services available for GIS integration.</div>
+    <span class="api-cost free">FREE — ISRO public geospatial data</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">13. FSSAI Licensing Portal</div>
+    <div class="api-url">https://foscos.fssai.gov.in</div>
+    <div class="api-detail">Food Safety and Standards Authority of India. Check if a warehouse or cold storage has valid FSSAI license — critical for food/pharma cold chain properties. Public search available.</div>
+    <span class="api-cost free">FREE — Public search</span>
+  </div>
+
+  <div class="card-title" style="margin-bottom:12px;font-size:13px;margin-top:24px">💰 TIER 2 — Low-Cost Third Party APIs</div>
+
+  <div class="api-block">
+    <div class="api-name">14. Google Maps Platform API</div>
+    <div class="api-url">https://developers.google.com/maps</div>
+    <div class="api-detail">Distance calculation, geocoding (address → coordinates), Places API for nearby businesses and foot traffic, Street View for property images. Essential for location intelligence module. Free $200/month credit (covers ~1L API calls).</div>
+    <span class="api-cost freemium">FREEMIUM — $200 free credit/month</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">15. PropStack API</div>
+    <div class="api-url">https://www.propstack.com/api</div>
+    <div class="api-detail">India's leading RE data platform. Provides: transaction data, comparable sales, rental data, developer profiles. Most comprehensive paid RE data API for India. Tiered pricing — start with trial.</div>
+    <span class="api-cost paid">PAID — Contact for pricing (₹5–20L/year)</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">16. Surepass RERA Verification API</div>
+    <div class="api-url">https://surepass.io/rera-verification-api</div>
+    <div class="api-detail">Aggregated RERA data from all 32 state portals in one API. Input RERA number → get complete project details. Pay-per-query pricing. Use for bulk RERA verification at scale.</div>
+    <span class="api-cost paid">PAID — ₹2–5 per query</span>
+  </div>
+
+  <div class="api-block">
+    <div class="api-name">17. Open Weather Map API</div>
+    <div class="api-url">https://openweathermap.org/api</div>
+    <div class="api-detail">Weather and climate data for any location. Use for flood risk indicators, seasonal demand patterns, and warehouse climate zone classification.</div>
+    <span class="api-cost freemium">FREEMIUM — 1M calls/month free</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SECTION 5: DATA SCHEMA -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="section pg" id="s5">
+  <div class="section-header">
+    <div class="section-badge">5</div>
+    <div>
+      <div class="section-title">Core Data Schema</div>
+      <div class="section-desc">Database structure for the platform — what to store and how</div>
+    </div>
+  </div>
+
+  <div class="card-title" style="margin-bottom:8px">Property Table</div>
+  <div class="schema">
+{
+  "property_id": "MNG-IND-001",
+  "name": "Baikampady Industrial Estate Unit 14",
+  "address": "Plot 14, Baikampady IE, Mangalore, KA 575011",
+  "coordinates": { "lat": 12.8990, "lng": 74.8530 },
+  "type": "Industrial/Warehouse",
+  "grade": "B+",
+  "area_sqft": 12000,
+  "land_area_acres": 0.85,
+  "age_years": 22,
+  "owner_name": "KIADB",
+  "owner_type": "Government",
+  "rera_number": "NA-Industrial",
+  "oc_status": "Granted",
+  "title_clarity_score": 8.5,
+  "flood_zone": "Low",
+  "fsi_allowed": 1.5,
+  "zone_classification": "Industrial",
+  "created_at": "2025-05-01",
+  "last_updated": "2025-05-23"
+}</div>
+
+  <div class="card-title" style="margin-bottom:8px">Financial Metrics Table</div>
+  <div class="schema">
+{
+  "property_id": "MNG-IND-001",
+  "market_value_cr": 4.8,
+  "circle_rate_sqft": 1850,
+  "last_sale_price_cr": 3.8,
+  "last_sale_date": "2021-06-15",
+  "monthly_rent": 240000,
+  "annual_rent": 2880000,
+  "gross_yield_pct": 6.0,
+  "net_yield_pct": 5.2,
+  "cap_rate_pct": 5.8,
+  "irr_5yr_pct": 11.2,
+  "price_appreciation_3yr_pct": 12.6,
+  "best_loan_rate_pct": 9.5,
+  "best_ltv_pct": 65,
+  "after_tax_yield_individual": 4.1,
+  "after_tax_yield_pvt_ltd": 4.8,
+  "updated_at": "2025-05-23"
+}</div>
+
+  <div class="card-title" style="margin-bottom:8px">REIT Table</div>
+  <div class="schema">
+{
+  "reit_id": "EMBASSY",
+  "name": "Embassy Office Parks REIT",
+  "nse_ticker": "EMBASSY",
+  "price_live": 368.50,
+  "nav_per_unit": 355.20,
+  "premium_discount_pct": 3.74,
+  "distribution_yield_pct": 7.2,
+  "dpu_annual": 26.54,
+  "total_aum_cr": 42000,
+  "occupancy_pct": 89,
+  "walb_years": 6.8,
+  "total_gla_msf": 45.4,
+  "debt_to_asset_pct": 28.4,
+  "dscr": 2.1,
+  "top_tenant_1": "Google",
+  "top_tenant_1_pct": 8.2,
+  "promoter_holding_pct": 55.4,
+  "fii_holding_pct": 28.1,
+  "last_updated": "2025-05-23T09:15:00"
+}</div>
+
+  <div class="card-title" style="margin-bottom:8px">Location Intelligence Table</div>
+  <div class="schema">
+{
+  "property_id": "MNG-IND-001",
+  "distance_port_km": 3.4,
+  "port_name": "NMPT",
+  "distance_highway_km": 1.2,
+  "highway_name": "NH-66",
+  "distance_airport_km": 11.0,
+  "airport_name": "Mangalore International Airport",
+  "distance_railway_km": 6.0,
+  "railway_station": "Mangalore Central",
+  "industrial_zone": "Baikampady IE",
+  "sez_status": false,
+  "kiadb_zone": true,
+  "flood_risk": "Low",
+  "earthquake_zone": "Zone III",
+  "aqi_avg": 78,
+  "road_quality_score": 7,
+  "upcoming_infra": [
+    "Hassan-Mangalore Expressway (2026)",
+    "NMPT Phase 4 Expansion"
+  ]
+}</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SECTION 6: TECHNICAL ARCHITECTURE -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="section pg" id="s6">
+  <div class="section-header">
+    <div class="section-badge">6</div>
+    <div>
+      <div class="section-title">Technical Architecture</div>
+      <div class="section-desc">Technology stack and system design</div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">⚙️ MVP Tech Stack (Build with AI IDE)</div>
+      <table>
+        <tr><th>Layer</th><th>Technology</th><th>Cost</th></tr>
+        <tr><td>Frontend</td><td>Next.js + Tailwind CSS</td><td>Free</td></tr>
+        <tr><td>Backend</td><td>Python / FastAPI</td><td>Free</td></tr>
+        <tr><td>Database</td><td>PostgreSQL (Supabase)</td><td>Free tier</td></tr>
+        <tr><td>Hosting</td><td>Vercel (frontend) + Railway (backend)</td><td>Free tier</td></tr>
+        <tr><td>Maps</td><td>Google Maps API</td><td>$200 free/month</td></tr>
+        <tr><td>Auth</td><td>Supabase Auth</td><td>Free</td></tr>
+        <tr><td>Payments</td><td>Razorpay</td><td>2% per transaction</td></tr>
+        <tr><td>Email</td><td>Resend / Mailchimp</td><td>Free tier</td></tr>
+        <tr><td>Scraping</td><td>Python BeautifulSoup + Playwright</td><td>Free</td></tr>
+        <tr><td>AI Features</td><td>Claude API (Anthropic)</td><td>Pay per use</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title purple">🔄 Data Pipeline & Execution Flow</div>
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <div class="flow-content"><h4>Data Collection</h4><p>Python scripts pull from government APIs, scrape RERA/Kaveri portals, and fetch news/NSE/SEBI data on a schedule (daily/weekly).</p></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <div class="flow-content"><h4>Data Cleaning & Normalization</h4><p>Raw data cleaned, standardized, and enriched (address geocoding, metric calculations, null handling).</p></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <div class="flow-content"><h4>Storage in PostgreSQL</h4><p>Clean structured data stored in Supabase. Properties, REITs, financials, locations, and newsletter articles in separate normalized tables.</p></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <div class="flow-content"><h4>API Layer & Calculation Core (FastAPI)</h4><p>Backend serves clean data to frontend via REST API. All proprietary calculations (IRR, NPV, yields, risk scores, proximity metrics) are executed STRICTLY on the backend for IP protection and security; the client never sees the formulas or raw inputs.</p></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">5</div>
+        <div class="flow-content"><h4>Frontend Display (Next.js)</h4><p>Next.js application acts as a pure presentation layer. It fetches calculations from the FastAPI backend and renders them as terminal-style intelligence dashboards and maps. No financial or business logic is run on the client side.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📁 File / Folder Structure (for AI IDE)</div>
+    <div class="schema">re-intelligence-platform/
+├── frontend/                    # Next.js app
+│   ├── pages/
+│   │   ├── index.js             # Home / Search
+│   │   ├── property/[id].js     # Property detail page
+│   │   ├── reit/[ticker].js     # REIT detail page
+│   │   ├── dashboard.js         # User portfolio
+│   │   └── compare.js           # Comparison tool
+│   └── components/
+│       ├── TerminalCard.jsx     # Bloomberg-style data card
+│       ├── RiskScore.jsx        # Risk bar component
+│       ├── YieldCalc.jsx        # Yield calculator
+│       └── MapView.jsx          # Google Maps component
+├── backend/                     # FastAPI
+│   ├── main.py                  # API entry point
+│   ├── routes/
+│   │   ├── property.py          # Property endpoints
+│   │   ├── reit.py              # REIT endpoints
+│   │   └── financial.py         # Financial calc endpoints
+│   └── services/
+│       ├── nse_fetcher.py       # Fetch REIT prices from NSE
+│       ├── rera_scraper.py      # Scrape RERA portal
+│       ├── kaveri_scraper.py    # Scrape Kaveri (transactions)
+│       └── gati_shakti.py       # PM Gati Shakti data
+├── data-pipeline/               # Scheduled scripts
+│   ├── fetch_reit_data.py       # Daily REIT data pull
+│   ├── fetch_macro_data.py      # RBI / inflation data
+│   └── scrape_rentals.py        # Rental market scraping
+└── database/
+    └── schema.sql               # PostgreSQL schema</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SECTION 7: WORKFLOW -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="section pg" id="s7">
+  <div class="section-header">
+    <div class="section-badge">7</div>
+    <div>
+      <div class="section-title">User Workflows</div>
+      <div class="section-desc">Step-by-step journeys for each user type</div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">👤 Retail REIT Investor Journey</div>
+      <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><h4>Lands on platform</h4><p>Searches "Embassy REIT" or clicks from REIT ticker bar</p></div></div>
+      <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><h4>Views REIT Dashboard</h4><p>Sees live price, NAV, yield, occupancy, top tenants, risk score, distribution history</p></div></div>
+      <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><h4>Uses Yield Calculator</h4><p>Inputs investment amount → sees projected annual income, after-tax yield, comparison vs FD/gold/Nifty</p></div></div>
+      <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><h4>Adds to Portfolio</h4><p>Saves REIT to portfolio tracker → receives quarterly distribution alerts</p></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🏢 Commercial Property Investor Journey</div>
+      <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><h4>Locates & Searches Property</h4><p>Inputs address, pastes Google Maps coordinates, or drops a pin on the interactive map for unnamed parcels.</p></div></div>
+      <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><h4>Encounters Paywall & Subscribes</h4><p>Encounters subscription check to unlock detailed legal/development/transaction data on coordinates.</p></div></div>
+      <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><h4>Reviews Complete Report</h4><p>Unlocks RERA records, municipal zones, surrounding Gati Shakti developments, and title history.</p></div></div>
+      <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><h4>Runs Analytics & Downloads</h4><p>Calculates IRR/cap rate and exports complete PDF due-diligence report.</p></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🚛 Logistics Business / Warehouse Seeker</div>
+      <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><h4>Opens Warehouse Finder</h4><p>Filters: City = Mangalore, Size = 10,000+ sqft, Cold Storage = Yes</p></div></div>
+      <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><h4>Sees Map View</h4><p>Available warehouses plotted on map with port/highway distances</p></div></div>
+      <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><h4>Compares Options</h4><p>Side-by-side comparison of 3 warehouses: rent, specs, connectivity, FSSAI status</p></div></div>
+      <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><h4>Contact Owner</h4><p>Platform connects business to warehouse owner (lead generation monetization)</p></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🏦 Bank / NBFC Workflow (Enterprise)</div>
+      <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><h4>API Integration</h4><p>Bank integrates our API into their loan origination system</p></div></div>
+      <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><h4>Automated Valuation</h4><p>Loan officer inputs property address → our AVM returns estimated value + risk score in 30 seconds</p></div></div>
+      <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><h4>Due Diligence Pack</h4><p>System generates complete property due diligence report for credit committee</p></div></div>
+      <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><h4>Ongoing Monitoring</h4><p>Automatic alerts if property value drops, tenant defaults, or regulatory issues emerge</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SECTION 8: REVENUE MODEL -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="section pg" id="s8">
+  <div class="section-header">
+    <div class="section-badge">8</div>
+    <div>
+      <div class="section-title">Revenue Model & Pricing</div>
+      <div class="section-desc">Every revenue stream with pricing, margins, and targets</div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Plan / Product</th><th>Target User</th><th>Price</th><th>Margin</th><th>Features</th></tr>
+    <tr><td><strong>Free</strong></td><td>All users</td><td>₹0</td><td>—</td><td>Basic REIT prices, 3 searches/month, coordinate/pin map lookup (basic distance stats only; detailed legal & development breakdown locked)</td></tr>
+    <tr><td><strong>Investor Basic</strong></td><td>Retail REIT investors</td><td>₹299/month</td><td>90%</td><td>Unlimited REIT data, yield calculator, portfolio tracker (5 assets), basic coordinate queries</td></tr>
+    <tr><td><strong>Investor Pro</strong></td><td>HNI / NRI investors</td><td>₹999/month</td><td>88%</td><td>All data, full coordinates & pin-drop reports (zoning, legal ownership, nearby infra projections), deal underwriter, tax optimizer, PDF reports, alerts</td></tr>
+    <tr><td><strong>Broker Plan</strong></td><td>RE brokers</td><td>₹2,999/month</td><td>82%</td><td>Unlimited property data, client reports, market comparables, CRM integration</td></tr>
+    <tr><td><strong>Developer Plan</strong></td><td>RE developers</td><td>₹9,999/month</td><td>80%</td><td>Market demand data, competitor pricing, land analytics, bulk exports</td></tr>
+    <tr><td><strong>Enterprise / Bank</strong></td><td>Banks, NBFCs, REIT managers</td><td>₹5L–1Cr/year</td><td>85%</td><td>API access, AVM integration, custom data feeds, SLA</td></tr>
+    <tr><td><strong>Research Reports</strong></td><td>All professional users</td><td>₹2,999–50,000</td><td>75%</td><td>Custom city/sector research reports on demand</td></tr>
+    <tr><td><strong>Data API Licensing</strong></td><td>Global institutions, NBFCs</td><td>₹10L–5Cr/year</td><td>88%</td><td>Bulk data API access, structured feeds, proprietary indices</td></tr>
+  </table>
+  </div>
+
+  <div class="g2" style="margin-top:14px">
+    <div class="card">
+      <div class="card-title gold">📈 Revenue Milestones</div>
+      <table>
+        <tr><th>Stage</th><th>Timeline</th><th>Target MRR</th></tr>
+        <tr><td>First Revenue</td><td>Month 1–2</td><td>₹10,000–50,000</td></tr>
+        <tr><td>Product-Market Fit</td><td>Month 6–9</td><td>₹1–3 Lakh</td></tr>
+        <tr><td>Karnataka Scale</td><td>Month 12–18</td><td>₹5–15 Lakh</td></tr>
+        <tr><td>South India</td><td>Month 18–36</td><td>₹30–75 Lakh</td></tr>
+        <tr><td>Pan-India</td><td>Year 3–4</td><td>₹1–3 Crore</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title green">💡 Unit Economics</div>
+      <table>
+        <tr><th>Metric</th><th>Value</th></tr>
+        <tr><td>CAC (Cost to Acquire Customer)</td><td>₹500–2,000 (content-led)</td></tr>
+        <tr><td>LTV (Investor Basic)</td><td>₹299 × 18 months = ₹5,382</td></tr>
+        <tr><td>LTV (Broker Plan)</td><td>₹2,999 × 24 months = ₹71,976</td></tr>
+        <tr><td>Gross Margin (SaaS)</td><td>80–90%</td></tr>
+        <tr><td>Break-even subscribers</td><td>~80 paid users</td></tr>
+        <tr><td>Server cost at 1000 users</td><td>₹8,000–15,000/month</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SECTION 9: COMPLIANCE -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="section pg" id="s9">
+  <div class="section-header">
+    <div class="section-badge">9</div>
+    <div>
+      <div class="section-title">Legal & Compliance Requirements</div>
+      <div class="section-desc">What you must do legally — and what to avoid</div>
+    </div>
+  </div>
+
+  <div class="hl red">
+    <div class="hl-title">⚠️ Most Critical Legal Point</div>
+    <p>You are an <strong>information platform</strong>, NOT an investment adviser. Never say "Buy this REIT" or "Invest in this property." Always include disclaimer: "This is for informational purposes only. Not investment advice. Please consult a SEBI-registered adviser." This single distinction keeps you legal.</p>
+  </div>
+
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>Requirement</th><th>Applicable When</th><th>How to Comply</th><th>Cost</th></tr>
+    <tr><td>Company Registration (Pvt Ltd)</td><td>Before taking payments</td><td>Register on MCA portal with CA</td><td>₹8,000–15,000</td></tr>
+    <tr><td>DPIIT Startup Recognition</td><td>Immediately after incorporation</td><td>Apply on Startup India portal — free</td><td>Free</td></tr>
+    <tr><td>GST Registration</td><td>Revenue > ₹20L/year</td><td>Register on GST portal</td><td>Free</td></tr>
+    <tr><td>SEBI Investment Adviser (RIA)</td><td>Only if giving BUY/SELL advice</td><td>Avoid giving advice — just show data</td><td>Avoid this route initially</td></tr>
+    <tr><td>RERA Agent Registration</td><td>Only if facilitating transactions</td><td>Register with Karnataka RERA</td><td>₹25,000–50,000</td></tr>
+    <tr><td>Data Protection Compliance</td><td>Collecting user data</td><td>Privacy Policy + ToS + PDPB compliance</td><td>₹10,000–25,000 (lawyer)</td></tr>
+    <tr><td>data.gov.in API Key</td><td>Using government APIs</td><td>Register free at data.gov.in</td><td>Free</td></tr>
+    <tr><td>NSE Data Agreement</td><td>Commercially redistributing REIT prices</td><td>Apply for NSE data vendor licence or use delayed data</td><td>Negotiate — use delayed data initially</td></tr>
+  </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SECTION 10: IMPLEMENTATION ROADMAP -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="section pg" id="s10">
+  <div class="section-header">
+    <div class="section-badge">10</div>
+    <div>
+      <div class="section-title">Implementation Roadmap</div>
+      <div class="section-desc">Exactly what to build, in what order, using AI IDE</div>
+    </div>
+  </div>
+
+  <div class="hl purple">
+    <div class="hl-title">🤖 Phased Build Strategy</div>
+    <p>To establish early trust and drive customer acquisition, the platform is divided into two distinct development phases: <strong>Phase 1: Newsletter Engine</strong> (user acquisition, macro trends, free content) and <strong>Phase 2: Mozaara System</strong> (premium property databases, coordinate search, financial underwriter).</p>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">📅 Phase 1: Newsletter Engine (Weeks 1–4)</div>
+      <ul class="doc-list">
+        <li><strong>Infrastructure Setup:</strong> Separate repos/folders for `frontend/` (Next.js) and `backend/` (FastAPI). Setup Supabase DB.</li>
+        <li><strong>Scraping & News Pipelines:</strong> Build Python schedules to monitor PIB India, regional news RSS feeds, and MNC hiring sites.</li>
+        <li><strong>AI Summarizer & Sources:</strong> Generate automated, citation-backed newsletter briefs on the backend using LLM integration.</li>
+        <li><strong>Frontend Layout:</strong> Render a clean, fast, newsletter-centric web UI displaying generalized city-wide demand zones (free).</li>
+        <li><strong>Lead Generation:</strong> Integrate email capture forms (Resend/Mailchimp API) to convert readers to email subscribers.</li>
+        <li><strong>Output:</strong> Live newsletter portal building trust and collecting early user signups.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">📅 Phase 2: Mozaara System (Months 2–3)</div>
+      <ul class="doc-list">
+        <li><strong>REIT & Property Database:</strong> Populate REIT holdings, RERA filings, and municipal land registries in Postgres.</li>
+        <li><strong>Interactive Map Search:</strong> Integrate Google Maps with a pin-drop/coordinate lookup tool to locate unnamed parcels.</li>
+        <li><strong>Backend Calculator Engine:</strong> Implement IRR, Cap Rate, Gross/Net Yields, and Tax optimizations strictly on the backend.</li>
+        <li><strong>Subscription Paywall:</strong> Hook Razorpay into user accounts. Lock deep coordinate details behind Pro subscriptions.</li>
+        <li><strong>Ongoing Alert System:</strong> Automate PM Gati Shakti infrastructure updates within a radius of saved properties.</li>
+        <li><strong>Output:</strong> Fully functional B2C & B2B SaaS platform converting newsletter leads into recurring revenue.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="hl green" style="margin-top:8px">
+    <div class="hl-title">🎯 Strict Architectural Boundary</div>
+    <p>To protect intellectual property and guarantee data safety, <strong>no business logic, financial models, or spatial calculation formulas should ever run on the frontend.</strong> The frontend's only role is to capture inputs (like clicked coordinates) and request processed JSON outputs from the secure FastAPI backend core.</p>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <p><strong>RE Intelligence Platform — ERP Document v1.0</strong></p>
+  <p style="margin-top:6px">Mangalore → Karnataka → South India → Pan-India → Global | Confidential — Internal Product Document</p>
+  <p style="margin-top:6px">Built to become India's CoStar — the single source of truth for commercial real estate intelligence</p>
+</div>
+
+</div><!-- end document -->
+
+</body>
+</html>

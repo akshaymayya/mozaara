@@ -1,0 +1,21 @@
+{
+  "name": "re-intelligence-platform-root",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Enterprise Bloomberg Terminal for Indian Commercial Real Estate",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:website": "npm run dev --workspace=apps/website",
+    "dev:cms": "npm run dev --workspace=apps/cms",
+    "dev:backend": "cd packages/api && uvicorn main:app --reload",
+    "build:website": "npm run build --workspace=apps/website",
+    "build:cms": "npm run build --workspace=apps/cms",
+    "install:all": "npm install"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  }
+}

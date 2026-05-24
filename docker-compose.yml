@@ -1,0 +1,137 @@
+version: "3.8"
+
+services:
+  # ── 1. POSTGRESQL DATABASE (PostGIS + pgvector) ──
+  postgres:
+    image: postgis/postgis:15-3.3
+    container_name: re_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: re_intelligence
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - re_network
+
+  # ── 2. REDIS TASK BROKER ──
+  redis:
+    image: redis:7-alpine
+    container_name: re_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - re_network
+
+  # ── 3. FastAPI Core Service Layer ──
+  backend:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile.api
+    container_name: re_backend
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgrespassword@postgres:5432/re_intelligence
+      - UPSTASH_REDIS_URL=redis://redis:6379/0
+      - INTERNAL_GATEWAY_TOKEN=gateway_secure_token_2026
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - re_network
+
+  # ── 4. CELERY BACKGROUND WORKERS ──
+  celery_worker:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile.api
+    container_name: re_celery_worker
+    restart: always
+    command: celery -A packages.queue.tasks worker --loglevel=info --concurrency=2
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgrespassword@postgres:5432/re_intelligence
+      - UPSTASH_REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+      - postgres
+    networks:
+      - re_network
+
+  # ── 5. FLOWER MONITORING DASHBOARD ──
+  flower:
+    image: mher/flower:latest
+    container_name: re_flower
+    restart: always
+    command: celery -A packages.queue.tasks flower --port=5555
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    ports:
+      - "5555:5555"
+    depends_on:
+      - redis
+    networks:
+      - re_network
+
+  # ── 6. NEXT.JS PUBLIC APP ──
+  website:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile.website
+    container_name: re_website
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost/api/v1
+    depends_on:
+      - backend
+    networks:
+      - re_network
+
+  # ── 7. PAYLOAD CMS ADMIN DASHBOARD ──
+  cms:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile.cms
+    container_name: re_cms
+    restart: always
+    ports:
+      - "3001:3001"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgrespassword@postgres:5432/re_intelligence
+      - CMS_URL=http://localhost:3001
+      - PAYLOAD_SECRET=payload_secret_jwt_token_encryption
+    depends_on:
+      - postgres
+    networks:
+      - re_network
+
+  # ── 8. NGINX LOAD BALANCER GATEWAY ──
+  nginx:
+    image: nginx:alpine
+    container_name: re_nginx
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+      - website
+      - cms
+    networks:
+      - re_network
+
+networks:
+  re_network:
+    driver: bridge
+
+volumes:
+  postgres_data:

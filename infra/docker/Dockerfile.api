@@ -1,0 +1,30 @@
+# Multi-stage python docker setup
+FROM python:3.11-slim as builder
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY packages/api/requirements.txt* ./packages/api/
+# Standard production fallback install
+RUN pip install --no-cache-dir --user fastapi uvicorn sqlalchemy psycopg2-binary pydantic celery redis pydantic-settings
+
+FROM python:3.11-slim as runner
+
+WORKDIR /app
+
+# Copy site-packages from builder
+COPY --from=builder /root/.local /root/.local
+ENV PATH=/root/.local/bin:$PATH
+
+# Copy monorepo packages to target runner
+COPY packages/ /app/packages/
+
+ENV PYTHONPATH=/app
+
+EXPOSE 8000
+
+CMD ["uvicorn", "packages.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
