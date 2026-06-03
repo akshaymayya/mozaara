@@ -36,7 +36,7 @@ import {
   SignInButton,
   SignUpButton,
   UserButton
-} from "./components/auth/AuthComponents";
+} from "../components/auth/AuthComponents";
 
 // Dynamically import map component for SSR compatibility
 const MapLibreGIS = dynamic(() => import("../components/MapLibreGIS"), {
