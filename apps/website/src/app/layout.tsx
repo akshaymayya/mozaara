@@ -30,27 +30,31 @@ export const metadata = {
   },
 };
 
+import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <ConvexClientProvider>
-      <html lang="en" suppressHydrationWarning>
-        <body className={`${plusJakarta.variable} font-sans min-h-screen flex flex-col transition-colors duration-300`}>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            enableSystem
-            disableTransitionOnChange={false}
-          >
-            {children}
-            <ThemeToggle />
-          </ThemeProvider>
-        </body>
-      </html>
-    </ConvexClientProvider>
+    <ConvexAuthNextjsServerProvider>
+      <ConvexClientProvider>
+        <html lang="en" suppressHydrationWarning>
+          <body className={`${plusJakarta.variable} font-sans min-h-screen flex flex-col transition-colors duration-300`}>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="dark"
+              enableSystem
+              disableTransitionOnChange={false}
+            >
+              {children}
+              <ThemeToggle />
+            </ThemeProvider>
+          </body>
+        </html>
+      </ConvexClientProvider>
+    </ConvexAuthNextjsServerProvider>
   );
 }
 
