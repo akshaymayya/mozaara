@@ -1,108 +1,154 @@
-import { buildConfig } from "payload/config";
-import path from "path";
-import { postgresAdapter } from "@payloadcms/db-postgres";
-import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { buildConfig } from 'payload'
+import path from 'path'
+import { fileURLToPath } from 'url'
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import sharp from 'sharp'
+// Uncomment when Cloudflare R2 credentials are configured:
+// import { s3Storage } from '@payloadcms/storage-s3'
+
+// ── Collections ───────────────────────────────────────────────────────────────
+import { Articles } from './collections/Articles'
+import { NewsletterEditions } from './collections/NewsletterEditions'
+import { Reports } from './collections/Reports'
+import { REITInsights } from './collections/REITInsights'
+import { InfraAlerts } from './collections/InfraAlerts'
+import { CityIntelligence } from './collections/CityIntelligence'
+import { MarketResearch } from './collections/MarketResearch'
+import { Authors } from './collections/Authors'
+import { Media } from './collections/Media'
+import { HomepageSections } from './collections/HomepageSections'
+import { Users } from './collections/Users'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
+// ── Allowed Origins (CORS / CSRF) ─────────────────────────────────────────────
+const allowedOrigins = [
+  process.env.NEXT_PUBLIC_APP_URL,
+  process.env.CMS_FRONTEND_URL,
+  'http://localhost:3000',
+  'http://localhost:3001',
+  'https://mozaara.com',
+  'https://app.mozaara.com',
+  'https://reintelligence.in',
+  'https://app.reintelligence.in',
+].filter(Boolean) as string[]
+
+/** Local dev: USE_SQLITE=true needs no Postgres/Docker. Production: Postgres + DATABASE_URL. */
+const useSqlite =
+  process.env.USE_SQLITE === 'true' ||
+  process.env.DATABASE_URL?.startsWith('file:')
+
+const sqlitePath =
+  process.env.DATABASE_URL?.startsWith('file:') ?
+    process.env.DATABASE_URL
+  : `file:${path.resolve(__dirname, '.data/payload.db')}`
 
 export default buildConfig({
-  serverURL: process.env.CMS_URL || "https://cms.reintelligence.in",
+  // ── Server ─────────────────────────────────────────────────────────────────
+  serverURL: process.env.CMS_URL || 'http://localhost:3001',
+  secret: process.env.PAYLOAD_SECRET || 'CHANGE_THIS_INSECURE_DEFAULT_SECRET',
+
+  // ── Admin Panel Config ─────────────────────────────────────────────────────
   admin: {
-    user: "users",
+    user: 'users',
+
     meta: {
-      titleSuffix: "- RE Intelligence Admin",
+      titleSuffix: '— Mozaara Editorial',
+      description: 'Mozaara Internal Editorial Control Panel',
     },
+
+    // Lock out the admin panel to authenticated users only
+    // Public access at /admin is blocked — users must log in
   },
+
+  // ── Global Rich Text Editor ────────────────────────────────────────────────
   editor: lexicalEditor({}),
-  db: postgresAdapter({
-    client: {
-      connectionString: process.env.DATABASE_URL || "",
+
+  // ── Database ───────────────────────────────────────────────────────────────
+  db:
+    useSqlite ?
+      sqliteAdapter({
+        client: { url: sqlitePath },
+      })
+    : postgresAdapter({
+        pool: {
+          connectionString: process.env.DATABASE_URL || '',
+        },
+      }),
+
+  // ── CORS — Only allow requests from the Mozaara frontend ─────────────────
+  cors: allowedOrigins,
+
+  // ── CSRF — Protect mutation endpoints ─────────────────────────────────────
+  csrf: allowedOrigins,
+
+  // ── File Upload Limits ────────────────────────────────────────────────────
+  upload: {
+    limits: {
+      fileSize: 50_000_000, // 50 MB max upload
     },
-  }),
-  typescript: {
-    outputFile: path.resolve(__dirname, "payload-types.ts"),
   },
-  
-  // ── CMS DATABASE COLLECTIONS ──
-  collections: [
-    {
-      slug: "tenants",
-      admin: { useAsTitle: "name" },
-      fields: [
-        { name: "tenant_id", type: "string", required: true, unique: true },
-        { name: "name", type: "string", required: true },
-        { name: "subdomain", type: "string", required: true, unique: true },
-        { name: "branding_config", type: "json" },
-        { name: "is_active", type: "boolean", defaultValue: true },
-      ],
-    },
-    {
-      slug: "properties",
-      admin: { useAsTitle: "name" },
-      fields: [
-        { name: "property_id", type: "string", required: true, unique: true },
-        { name: "tenant", type: "relationship", relationTo: "tenants", required: true },
-        { name: "is_global", type: "boolean", defaultValue: true },
-        { name: "name", type: "string", required: true },
-        { name: "slug", type: "string", required: true, unique: true },
-        { name: "address", type: "textarea", required: true },
-        { name: "city", type: "string", required: true },
-        { name: "micro_market", type: "string", required: true },
-        { name: "type", type: "select", options: ["Office", "Retail", "Industrial/Warehouse", "Land"], required: true },
-        { name: "grade", type: "select", options: ["A", "A+", "B", "B+", "C"], required: true },
-        { name: "total_area_sqft", type: "number", required: true },
-        { name: "rera_number", type: "string" },
-        { name: "oc_status", type: "select", options: ["Pending", "Granted"], defaultValue: "Pending" },
-        { name: "title_clarity_score", type: "number" },
-        { name: "flood_zone", type: "select", options: ["Low", "Medium", "High"], defaultValue: "Low" },
-        { name: "zone_classification", type: "string" },
-        { name: "images", type: "json" },
-      ],
-    },
-    {
-      slug: "reits",
-      admin: { useAsTitle: "name" },
-      fields: [
-        { name: "reit_id", type: "string", required: true, unique: true },
-        { name: "name", type: "string", required: true },
-        { name: "nse_ticker", type: "string", required: true, unique: true },
-        { name: "price_live", type: "number", required: true },
-        { name: "nav_per_unit", type: "number", required: true },
-        { name: "premium_discount_pct", type: "number", required: true },
-        { name: "distribution_yield_pct", type: "number", required: true },
-        { name: "total_aum_cr", type: "number" },
-        { name: "occupancy_pct", type: "number" },
-        { name: "walb_years", type: "number" },
-      ],
-    },
-    {
-      slug: "newsletter_articles",
-      admin: { useAsTitle: "title" },
-      fields: [
-        { name: "title", type: "string", required: true },
-        { name: "slug", type: "string", required: true, unique: true },
-        { name: "subtitle", type: "string" },
-        { name: "content_markdown", type: "textarea", required: true },
-        { name: "category", type: "select", options: ["REIT Update", "Market Report", "Infra Alert", "City Focus"], required: true },
-        { name: "access_tier", type: "select", options: ["free", "paid"], defaultValue: "free" },
-        { name: "status", type: "select", options: ["draft", "scheduled", "published"], defaultValue: "draft" },
-      ],
-    },
-    {
-      slug: "media",
-      upload: {
-        staticDir: path.resolve(__dirname, "media"),
-        staticURL: "/media",
-        disableLocalStorage: true, // Configured for Cloudflare R2 buckets
-      },
-      fields: [
-        { name: "alt_text", type: "string" },
-      ],
-    },
-    {
-      slug: "users",
-      auth: true,
-      fields: [
-        { name: "role", type: "select", options: ["super_admin", "admin", "editor", "data_entry"], defaultValue: "data_entry" },
-      ],
-    },
+
+  // ── Email (optional — plug in Resend or SMTP for password resets) ─────────
+  // email: resendAdapter({ defaultFromAddress: 'noreply@mozaara.com', ... }),
+
+  // ── Storage Plugins ───────────────────────────────────────────────────────
+  // Uncomment the s3Storage plugin once R2 credentials are configured in .env
+  plugins: [
+    // s3Storage({
+    //   collections: {
+    //     media: {
+    //       prefix: 'media',
+    //       generateFileURL: ({ filename, prefix }) =>
+    //         `${process.env.CLOUDFLARE_R2_PUBLIC_URL}/${prefix}/${filename}`,
+    //     },
+    //   },
+    //   bucket: process.env.CLOUDFLARE_R2_BUCKET || '',
+    //   config: {
+    //     credentials: {
+    //       accessKeyId: process.env.CLOUDFLARE_R2_ACCESS_KEY || '',
+    //       secretAccessKey: process.env.CLOUDFLARE_R2_SECRET_KEY || '',
+    //     },
+    //     region: 'auto',
+    //     endpoint: process.env.CLOUDFLARE_R2_ENDPOINT,
+    //   },
+    // }),
   ],
-});
+
+  // ── Collections ───────────────────────────────────────────────────────────
+  collections: [
+    // Editorial content
+    Articles,
+    NewsletterEditions,
+    Reports,
+    HomepageSections,
+    Authors,
+
+    // Research & market data
+    REITInsights,
+    InfraAlerts,
+    CityIntelligence,
+    MarketResearch,
+
+    // Assets
+    Media,
+
+    // Administration
+    Users,
+  ],
+
+  // ── TypeScript Code Generation ────────────────────────────────────────────
+  typescript: {
+    outputFile: path.resolve(__dirname, 'payload-types.ts'),
+  },
+
+  // ── GraphQL ───────────────────────────────────────────────────────────────
+  graphQL: {
+    disable: false,
+  },
+
+  sharp,
+})

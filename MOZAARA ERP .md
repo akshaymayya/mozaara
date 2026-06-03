@@ -1159,19 +1159,19 @@ Before building, register for these (all free):
 | Layer | Technology | Why | Cost |
 |---|---|---|---|
 | **Frontend** | Next.js 14 (App Router) | SSR for SEO, React ecosystem | Free |
-| **Styling** | Tailwind CSS + shadcn/ui | Fast, consistent UI | Free |
+| **Styling** | Vanilla CSS + Tailwind CSS | Fast, consistent, custom HSL luxury dark theme | Free |
 | **Charts** | Recharts + D3.js | Financial data visualization | Free |
-| **Maps** | Mapbox GL JS | Better GIS than Google for custom layers | Free tier |
-| **CMS / Admin** | Payload CMS v3 | Self-hosted, PostgreSQL, TypeScript | Free (self-host) |
-| **Backend API** | FastAPI (Python) | Fast, type-safe, great for data/ML | Free |
-| **Database** | PostgreSQL + PostGIS | Spatial queries for location features | Free (Supabase) |
-| **Cache** | Redis (Upstash) | Cache REIT prices, API responses | Free tier |
-| **Search** | PostgreSQL full-text search → Elasticsearch (Phase 2) | Property search | Free |
-| **Auth** | Clerk | User auth + social login + subscription checks | Free tier |
-| **Payments** | Razorpay | India-first, UPI + cards + net banking | 2% per txn |
+| **Maps** | MapLibre GL | standalone WebGL premium Dataviz Dark styles, custom GeoJSON line/polygon overlays | Free |
+| **CMS / Admin** | Next.js `/admin/editor` + Convex File Storage | Built-in media uploaders, drag-and-drop image integration | Free (Convex) |
+| **Backend API** | Convex Cloud serverless functions | Real-time websocket streaming, type-safe schema compilation | Free |
+| **Database** | Convex Serverless Database | Document store with nested financials, reactive sub-second caching | Free |
+| **Search** | Convex Built-in Indexes | Optimized B-Tree and text indexing for instant faceting | Free |
+| **Auth** | Clerk | Secure auth with Convex bridge (`ConvexProviderWithClerk`) | Free tier |
+| **Payments** | Razorpay | India-first, waitlist validation landing pages | Free (Staging) |
 | **Email** | Resend | Newsletter + transactional email | Free (3k/month) |
-| **Media Storage** | Cloudflare R2 | Images, PDFs, documents | Free (10GB) |
-| **Frontend Hosting** | Vercel | Fast, global CDN, free tier | Free tier |
+| **Media Storage** | Convex Serverless Storage | Drag-and-drop direct asset hosting | Free (1GB) |
+| **Frontend Hosting** | Vercel / Netlify | Global edge CDN, fast reloads | Free tier |
+
 | **Backend Hosting** | Railway | Easy Python hosting | ~₹500/month |
 | **CDN + Security** | Cloudflare | DDoS, CMS access control | Free tier |
 | **Monitoring** | Sentry (errors) + Vercel Analytics | Error tracking | Free tier |

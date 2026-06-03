@@ -4,16 +4,24 @@
   "private": true,
   "description": "Enterprise Bloomberg Terminal for Indian Commercial Real Estate",
   "workspaces": [
-    "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "dev:website": "npm run dev --workspace=apps/website",
-    "dev:cms": "npm run dev --workspace=apps/cms",
+    "dev": "npm --prefix apps/website run dev",
+    "build": "npm --prefix apps/website run build",
+    "start": "npm --prefix apps/website run start",
+    "lint": "npm --prefix apps/website run lint",
+    "dev:website": "npm --prefix apps/website run dev",
+    "dev:cms": "npm --prefix apps/cms run dev",
     "dev:backend": "cd packages/api && uvicorn main:app --reload",
-    "build:website": "npm run build --workspace=apps/website",
-    "build:cms": "npm run build --workspace=apps/cms",
-    "install:all": "npm install"
+    "build:website": "npm --prefix apps/website run build",
+    "build:cms": "npm --prefix apps/cms run build",
+    "migrate": "npm --prefix apps/cms run migrate",
+    "setup": "npm run install:all && npm --prefix apps/cms run migrate",
+    "migrate:status": "npm --prefix apps/cms run migrate:status",
+    "cms:importmap": "npm --prefix apps/cms run generate:importmap",
+    "install:all": "npm install && npm --prefix apps/website install && npm --prefix apps/cms install",
+    "db:up": "docker compose up postgres -d"
   },
   "devDependencies": {
     "typescript": "^5.4.5"

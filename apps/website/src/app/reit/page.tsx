@@ -19,7 +19,36 @@ interface REITRow {
 }
 
 export default function ReitOverview() {
-  const [reits] = useState<REITRow[]>(MOCK_REIT_ROWS);
+  const [reits, setReits] = useState<REITRow[]>(MOCK_REIT_ROWS);
+
+  React.useEffect(() => {
+    async function loadREITs() {
+      try {
+        const { getREITInsights } = await import("../../lib/cms");
+        const cmsReits = await getREITInsights();
+        if (cmsReits && cmsReits.length > 0) {
+          const mapped = cmsReits.map(r => ({
+            reit_id: r.ticker,
+            name: r.name,
+            ticker: r.ticker,
+            price_live: r.price_live,
+            nav_per_unit: r.nav_per_unit,
+            premium_discount_pct: r.premium_discount_pct,
+            distribution_yield_pct: r.distribution_yield_pct,
+            total_gla_msf: r.total_aum_cr ? Number((r.total_aum_cr / 1000).toFixed(1)) : 20.0,
+            occupancy_pct: r.occupancy_pct || 90,
+            walb_years: r.walb_years || 6.0,
+            debt_to_asset_pct: 25.0,
+            cost_of_debt_pct: 7.8
+          }));
+          setReits(mapped);
+        }
+      } catch (err) {
+        console.error("Graceful Fallback: CMS REIT Insights load failed.", err);
+      }
+    }
+    loadREITs();
+  }, []);
 
   return (
     <div className="flex-1 flex flex-col bg-[#0c0d12] text-gray-100 min-h-screen">
@@ -134,9 +163,9 @@ export default function ReitOverview() {
 
       {/* ── FOOTER ── */}
       <footer className="border-t border-zinc-900 bg-[#0a0a0f] py-8 text-center text-[10px] font-mono text-zinc-600">
-        <p className="font-bold text-zinc-500">RE Intelligence Platform — v3.0 Monorepo Stack</p>
+        <p className="font-bold text-zinc-500">MOZAARA | CATIFAAL</p>
         <p className="max-w-xl mx-auto mt-2 leading-relaxed">
-          Source open-gov platforms: Open Government Data Portal (data.gov.in) & MeitY API Setu. All rights reserved.
+          © 2026 Mozaara. All corporate rights reserved by Catifaal Solutions.
         </p>
       </footer>
 

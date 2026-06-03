@@ -1,0 +1,501 @@
+/**
+ * Mozaara Editorial CMS — Premium Dark Admin Theme
+ * 
+ * Overrides Payload CMS v3 CSS custom properties to create a sophisticated,
+ * Bloomberg-inspired dark editorial interface.
+ *
+ * Color Palette:
+ *   Background  : #070b14 (deep navy black)
+ *   Surface     : #0d1426 (card / sidebar)
+ *   Border      : #1e2a45 (subtle separator)
+ *   Accent      : #f5a623 (Mozaara gold/amber)
+ *   Text        : #e2e8f2 (off-white editorial)
+ *   Muted       : #6b7fa3 (secondary labels)
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap');
+
+/* ── BASE COLOR SYSTEM (Payload v3 variables) ─────────────────────────────── */
+:root,
+[data-theme='light'],
+[data-theme='dark'] {
+  /* Invert the scale — 0 = darkest, 1000 = lightest for dark theme */
+  --color-base-0:   7, 11, 20;       /* #070b14 — page background          */
+  --color-base-50:  10, 16, 30;      /* #0a101e — subtle offset             */
+  --color-base-100: 13, 20, 38;      /* #0d1426 — card/sidebar surface      */
+  --color-base-150: 18, 26, 50;      /* #121a32 — elevated card             */
+  --color-base-200: 22, 34, 62;      /* #16223e — border-adjacent           */
+  --color-base-250: 30, 42, 69;      /* #1e2a45 — border                    */
+  --color-base-300: 45, 60, 95;      /* #2d3c5f — subtle border             */
+  --color-base-400: 70, 90, 130;     /* #465a82 — muted icon fill           */
+  --color-base-500: 107, 127, 163;   /* #6b7fa3 — secondary label           */
+  --color-base-600: 155, 170, 200;   /* #9baac8 — placeholder text          */
+  --color-base-700: 195, 208, 228;   /* #c3d0e4 — body text secondary       */
+  --color-base-800: 218, 226, 240;   /* #dae2f0 — body text primary         */
+  --color-base-850: 226, 232, 242;   /* #e2e8f2 — headline text             */
+  --color-base-900: 236, 240, 248;   /* #ecf0f8 — high contrast             */
+  --color-base-950: 245, 247, 252;   /* #f5f7fc — pure white adjacent       */
+  --color-base-1000: 255, 255, 255;  /* #ffffff — max white                 */
+
+  /* Accent — Mozaara Gold */
+  --color-success-100: 20, 40, 20;
+  --color-success-500: 34, 197, 94;
+
+  --color-error-100: 40, 10, 10;
+  --color-error-500: 239, 68, 68;
+
+  --color-warning-100: 45, 30, 5;
+  --color-warning-500: 245, 158, 11;
+
+  /* Override Payload blue → Mozaara Gold */
+  --color-blue-50:  40, 28, 5;
+  --color-blue-100: 60, 42, 8;
+  --color-blue-200: 90, 64, 12;
+  --color-blue-300: 140, 100, 20;
+  --color-blue-400: 180, 130, 30;
+  --color-blue-500: 245, 166, 35;    /* Primary accent — Mozaara gold       */
+  --color-blue-600: 250, 185, 70;
+  --color-blue-700: 253, 208, 115;
+  --color-blue-800: 254, 230, 165;
+  --color-blue-900: 255, 245, 215;
+
+  /* Theme elevation layers */
+  --theme-elevation-0:   rgb(7, 11, 20);
+  --theme-elevation-50:  rgb(10, 16, 30);
+  --theme-elevation-100: rgb(13, 20, 38);
+  --theme-elevation-150: rgb(18, 26, 50);
+  --theme-elevation-200: rgb(22, 34, 62);
+  --theme-elevation-250: rgb(30, 42, 69);
+  --theme-elevation-500: rgb(45, 60, 95);
+  --theme-elevation-800: rgb(107, 127, 163);
+  --theme-elevation-1000: rgb(255, 255, 255);
+
+  /* Text */
+  --theme-text: rgb(226, 232, 242);
+}
+
+/* ── TYPOGRAPHY ──────────────────────────────────────────────────────────── */
+body,
+.payload-default *,
+.template-default * {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.01em;
+}
+
+/* Editorial serif for admin heading areas */
+.collection-list__header h1,
+.document-header__title,
+.list-header h1,
+.dashboard__label {
+  font-family: 'DM Serif Display', Georgia, serif !important;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+
+/* ── NAV / SIDEBAR ──────────────────────────────────────────────────────── */
+.nav {
+  background: rgb(7, 11, 20) !important;
+  border-right: 1px solid rgb(22, 34, 62) !important;
+}
+
+.nav__logo {
+  padding: 20px 24px 16px !important;
+  border-bottom: 1px solid rgb(22, 34, 62) !important;
+}
+
+.nav__wrap {
+  padding: 8px 0 !important;
+}
+
+.nav-group__label {
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: rgb(70, 90, 130) !important;
+  padding: 16px 20px 6px !important;
+}
+
+.nav-group__content {
+  padding: 0 8px !important;
+}
+
+.nav__link {
+  border-radius: 6px !important;
+  padding: 7px 12px !important;
+  margin-bottom: 1px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: rgb(155, 170, 200) !important;
+  transition: all 0.15s ease !important;
+}
+
+.nav__link:hover,
+.nav__link--active {
+  background: rgb(22, 34, 62) !important;
+  color: rgb(245, 166, 35) !important;
+}
+
+.nav__link--active {
+  background: rgb(30, 42, 69) !important;
+  border-left: 3px solid rgb(245, 166, 35) !important;
+}
+
+/* ── ADMIN HEADER / TOOLBAR ─────────────────────────────────────────────── */
+.app-header {
+  background: rgb(7, 11, 20) !important;
+  border-bottom: 1px solid rgb(22, 34, 62) !important;
+  backdrop-filter: blur(20px) !important;
+}
+
+.step-nav {
+  font-size: 13px !important;
+  color: rgb(107, 127, 163) !important;
+}
+
+/* ── DASHBOARD ──────────────────────────────────────────────────────────── */
+.dashboard {
+  background: rgb(7, 11, 20) !important;
+  padding: 32px !important;
+}
+
+/* Welcome banner */
+.dashboard__label {
+  font-size: 28px !important;
+  color: rgb(226, 232, 242) !important;
+  margin-bottom: 8px !important;
+}
+
+/* Collection cards on dashboard */
+.card {
+  background: rgb(13, 20, 38) !important;
+  border: 1px solid rgb(22, 34, 62) !important;
+  border-radius: 10px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.card:hover {
+  border-color: rgb(45, 60, 95) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4) !important;
+}
+
+.card__title {
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  color: rgb(218, 226, 240) !important;
+}
+
+/* ── DOCUMENT / EDIT FORM ─────────────────────────────────────────────── */
+.document-fields,
+.document-header,
+.collection-edit__form {
+  background: rgb(7, 11, 20) !important;
+}
+
+.document-header {
+  padding: 24px 32px !important;
+  border-bottom: 1px solid rgb(22, 34, 62) !important;
+}
+
+.document-header__title {
+  font-size: 22px !important;
+  color: rgb(226, 232, 242) !important;
+}
+
+/* Field labels */
+.field-label,
+label {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: rgb(107, 127, 163) !important;
+  margin-bottom: 6px !important;
+}
+
+/* Text inputs */
+.field-type input[type='text'],
+.field-type input[type='email'],
+.field-type input[type='number'],
+.field-type input[type='password'],
+.field-type input[type='url'],
+.field-type textarea,
+.rs__control,
+.select-input__control {
+  background: rgb(13, 20, 38) !important;
+  border: 1px solid rgb(30, 42, 69) !important;
+  border-radius: 6px !important;
+  color: rgb(218, 226, 240) !important;
+  font-size: 14px !important;
+  transition: border-color 0.15s ease !important;
+}
+
+.field-type input:focus,
+.field-type textarea:focus,
+.rs__control--is-focused {
+  border-color: rgb(245, 166, 35) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.15) !important;
+}
+
+/* Checkbox */
+.checkbox-input__input:checked {
+  background: rgb(245, 166, 35) !important;
+  border-color: rgb(245, 166, 35) !important;
+}
+
+/* Select dropdowns */
+.rs__menu,
+.rs__dropdown-indicator {
+  background: rgb(18, 26, 50) !important;
+  border: 1px solid rgb(30, 42, 69) !important;
+  border-radius: 8px !important;
+}
+
+.rs__option {
+  background: transparent !important;
+  color: rgb(195, 208, 228) !important;
+  font-size: 13px !important;
+}
+
+.rs__option:hover,
+.rs__option--is-focused {
+  background: rgb(22, 34, 62) !important;
+}
+
+.rs__option--is-selected {
+  background: rgb(30, 42, 69) !important;
+  color: rgb(245, 166, 35) !important;
+}
+
+/* Collapsible / groups */
+.collapsible {
+  border: 1px solid rgb(22, 34, 62) !important;
+  border-radius: 8px !important;
+  background: rgb(10, 16, 30) !important;
+  margin-bottom: 16px !important;
+}
+
+.collapsible__header {
+  padding: 12px 16px !important;
+  border-bottom: 1px solid rgb(22, 34, 62) !important;
+}
+
+.collapsible__header-toggle {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: rgb(195, 208, 228) !important;
+}
+
+/* ── RICH TEXT EDITOR (Lexical) ─────────────────────────────────────────── */
+.rich-text,
+.rich-text-lexical {
+  background: rgb(13, 20, 38) !important;
+  border: 1px solid rgb(30, 42, 69) !important;
+  border-radius: 8px !important;
+  color: rgb(218, 226, 240) !important;
+  font-size: 15px !important;
+  line-height: 1.7 !important;
+}
+
+.rich-text-lexical__editor-theme__paragraph {
+  margin: 0.75em 0 !important;
+}
+
+/* ── BUTTONS ────────────────────────────────────────────────────────────── */
+.btn--style-primary,
+.btn.btn--style-primary {
+  background: rgb(245, 166, 35) !important;
+  color: rgb(7, 11, 20) !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  border-radius: 6px !important;
+  border: none !important;
+  transition: all 0.15s ease !important;
+}
+
+.btn--style-primary:hover {
+  background: rgb(250, 185, 70) !important;
+  box-shadow: 0 4px 16px rgba(245, 166, 35, 0.4) !important;
+}
+
+.btn--style-secondary {
+  background: transparent !important;
+  border: 1px solid rgb(30, 42, 69) !important;
+  color: rgb(155, 170, 200) !important;
+  border-radius: 6px !important;
+}
+
+.btn--style-secondary:hover {
+  border-color: rgb(45, 60, 95) !important;
+  color: rgb(218, 226, 240) !important;
+  background: rgb(13, 20, 38) !important;
+}
+
+/* Save / publish button */
+.document-controls__controls .btn--style-primary {
+  padding: 8px 20px !important;
+  letter-spacing: 0.02em !important;
+}
+
+/* ── SAVE STATUS INDICATOR ─────────────────────────────────────────────── */
+.doc-controls__status--draft {
+  color: rgb(245, 158, 11) !important;
+  background: rgba(245, 158, 11, 0.12) !important;
+  padding: 3px 10px !important;
+  border-radius: 20px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+.doc-controls__status--published {
+  color: rgb(34, 197, 94) !important;
+  background: rgba(34, 197, 94, 0.12) !important;
+  padding: 3px 10px !important;
+  border-radius: 20px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+/* ── LIST VIEW ─────────────────────────────────────────────────────────── */
+.list-controls {
+  background: rgb(7, 11, 20) !important;
+  border-bottom: 1px solid rgb(22, 34, 62) !important;
+  padding: 16px 24px !important;
+}
+
+.list-controls__search input {
+  background: rgb(13, 20, 38) !important;
+  border: 1px solid rgb(30, 42, 69) !important;
+  border-radius: 6px !important;
+  color: rgb(218, 226, 240) !important;
+}
+
+.table {
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  border: 1px solid rgb(22, 34, 62) !important;
+}
+
+.table__header-row {
+  background: rgb(10, 16, 30) !important;
+  border-bottom: 1px solid rgb(22, 34, 62) !important;
+}
+
+.table__header-row th {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: rgb(107, 127, 163) !important;
+  padding: 12px 16px !important;
+}
+
+.table__row {
+  border-bottom: 1px solid rgb(13, 20, 38) !important;
+  background: rgb(7, 11, 20) !important;
+  transition: background 0.1s ease !important;
+}
+
+.table__row:hover {
+  background: rgb(10, 16, 30) !important;
+}
+
+.table__cell {
+  font-size: 13px !important;
+  color: rgb(195, 208, 228) !important;
+  padding: 12px 16px !important;
+}
+
+/* ── TOAST / NOTIFICATIONS ──────────────────────────────────────────────── */
+.toast {
+  background: rgb(18, 26, 50) !important;
+  border: 1px solid rgb(30, 42, 69) !important;
+  border-radius: 8px !important;
+  color: rgb(218, 226, 240) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
+}
+
+.toast--success {
+  border-left: 4px solid rgb(34, 197, 94) !important;
+}
+
+.toast--error {
+  border-left: 4px solid rgb(239, 68, 68) !important;
+}
+
+/* ── SCROLLBAR ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(7, 11, 20);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(30, 42, 69);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(45, 60, 95);
+}
+
+/* ── MEDIA LIBRARY ──────────────────────────────────────────────────────── */
+.file-details {
+  background: rgb(13, 20, 38) !important;
+  border: 1px solid rgb(22, 34, 62) !important;
+  border-radius: 8px !important;
+}
+
+.upload-dropzone {
+  background: rgb(10, 16, 30) !important;
+  border: 2px dashed rgb(30, 42, 69) !important;
+  border-radius: 10px !important;
+  transition: border-color 0.2s ease !important;
+}
+
+.upload-dropzone:hover,
+.upload-dropzone--has-drag-over {
+  border-color: rgb(245, 166, 35) !important;
+  background: rgba(245, 166, 35, 0.04) !important;
+}
+
+/* ── PAGINATION ─────────────────────────────────────────────────────────── */
+.paginator__page-selector {
+  background: rgb(13, 20, 38) !important;
+  border: 1px solid rgb(30, 42, 69) !important;
+  border-radius: 6px !important;
+  color: rgb(195, 208, 228) !important;
+  font-size: 13px !important;
+}
+
+/* ── CUSTOM MOZAARA BRANDING BAND ───────────────────────────────────────── */
+.nav__logo::before {
+  content: 'MOZAARA CMS';
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: rgb(245, 166, 35);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.nav__logo::after {
+  content: 'Editorial Control Panel';
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: rgb(70, 90, 130);
+  margin-top: 2px;
+}

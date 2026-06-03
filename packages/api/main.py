@@ -209,6 +209,20 @@ def write_audit_log(
     db.commit()
     return {"message": "Audit event locked successfully in security logs."}
 
+@app.get("/api/v1/admin/geocode")
+def geocode_address_endpoint(address: str):
+    """
+    Exposes geocoding functionality via the core API gateway.
+    Given an address, translates it to coordinates using the hybrid geocoding utility.
+    """
+    from packages.shared.geocoding import geocode_address
+    try:
+        result = geocode_address(address)
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 
 # ====================================================================
 # ROUTER 4: /api/v1/internal (Cron Scraper Orchestrator)

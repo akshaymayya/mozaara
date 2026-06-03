@@ -1,5 +1,18 @@
 import React from "react";
+import ReactDOM from "react-dom";
+
+// Polyfill ReactDOM.preload and preconnect for Next.js 14's preloader on React 18
+if (ReactDOM && typeof (ReactDOM as any).preload !== "function") {
+  (ReactDOM as any).preload = () => {};
+}
+if (ReactDOM && typeof (ReactDOM as any).preconnect !== "function") {
+  (ReactDOM as any).preconnect = () => {};
+}
+
 import { Plus_Jakarta_Sans } from "next/font/google";
+import ConvexClientProvider from "../components/ConvexClientProvider";
+import { ThemeProvider } from "../components/ThemeProvider";
+import { ThemeToggle } from "../components/ThemeToggle";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -8,9 +21,13 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata = {
-  title: "RE Intelligence Platform | Bloomberg for Indian Commercial Real Estate",
-  description: "Enterprise analytics, real-time REIT tracking, GIS infrastructure overlay mapping, and server-side deal underwriting calculations.",
-  keywords: ["Indian REITs", "Commercial Real Estate", "Gati Shakti Overlay", "Mangalore Warehouses", "Kaveri Land Titles"],
+  title: "Mozaara | Bloomberg for Indian Commercial Real Estate & Infrastructure",
+  description: "Enterprise analytics, real-time REIT tracking, GIS infrastructure overlay mapping, and institutional market intelligence.",
+  keywords: ["Indian REITs", "Commercial Real Estate", "Gati Shakti Overlay", "Mangalore Warehouses", "Kaveri Land Titles", "Catifaal"],
+  icons: {
+    icon: "/mozara-logo.png",
+    apple: "/mozara-logo.png",
+  },
 };
 
 export default function RootLayout({
@@ -19,10 +36,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${plusJakarta.variable} font-sans bg-darkBg text-gray-100 min-h-screen flex flex-col`}>
-        {children}
-      </body>
-    </html>
+    <ConvexClientProvider>
+      <html lang="en" suppressHydrationWarning>
+        <body className={`${plusJakarta.variable} font-sans min-h-screen flex flex-col transition-colors duration-300`}>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="dark"
+            enableSystem
+            disableTransitionOnChange={false}
+          >
+            {children}
+            <ThemeToggle />
+          </ThemeProvider>
+        </body>
+      </html>
+    </ConvexClientProvider>
   );
 }
+
+
+
+

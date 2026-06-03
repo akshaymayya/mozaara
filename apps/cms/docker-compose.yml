@@ -1,0 +1,17 @@
+# Local Postgres for Payload CMS only (no Docker at repo root required)
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mozaara_cms_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: re_intelligence
+    ports:
+      - '5433:5432'
+    volumes:
+      - mozaara_cms_pg:/var/lib/postgresql/data
+
+volumes:
+  mozaara_cms_pg:

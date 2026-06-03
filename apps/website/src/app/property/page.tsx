@@ -218,9 +218,9 @@ export default function PropertySearch() {
 
       {/* ── FOOTER ── */}
       <footer className="border-t border-zinc-900 bg-[#0a0a0f] py-8 text-center text-[10px] font-mono text-zinc-600">
-        <p className="font-bold text-zinc-500">RE Intelligence Platform — v3.0 Monorepo Stack</p>
+        <p className="font-bold text-zinc-500">MOZAARA | CATIFAAL</p>
         <p className="max-w-xl mx-auto mt-2 leading-relaxed">
-          Source open-gov platforms: Open Government Data Portal (data.gov.in) & MeitY API Setu. All rights reserved.
+          © 2026 Mozaara. All corporate rights reserved by Catifaal Solutions.
         </p>
       </footer>
 
