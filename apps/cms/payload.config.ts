@@ -77,6 +77,7 @@ export default buildConfig({
         pool: {
           connectionString: process.env.DATABASE_URL || '',
         },
+        push: true,
       }),
 
   // ── CORS — Only allow requests from the Mozaara frontend ─────────────────
