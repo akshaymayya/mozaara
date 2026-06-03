@@ -61,7 +61,7 @@ export default buildConfig({
   // ── Database ───────────────────────────────────────────────────────────────
   db: postgresAdapter({
     pool: (() => {
-      let url = process.env.DATABASE_URL || 'postgresql://postgres.ypysgbrnlfxijjyaatov:%5BPrasadmayya_1234%5D@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres?sslmode=require'
+      let url = process.env.DATABASE_URL || 'postgresql://postgres.ypysgbrnlfxijjyaatov:Prasadmayya_1234@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres?sslmode=require'
       if (url && !url.startsWith('postgres') && !url.startsWith('file')) {
         url = 'postgresql://' + url
       }
