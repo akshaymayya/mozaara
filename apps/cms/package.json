@@ -32,6 +32,7 @@
     "graphql": "^16.8.1",
     "next": "15.4.11",
     "payload": "3.84.1",
+    "pg": "^8.21.0",
     "react": "19.0.1",
     "react-dom": "19.0.1",
     "sharp": "0.34.2"
@@ -40,7 +41,6 @@
     "@types/node": "^22.11.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "pg": "^8.21.0",
     "typescript": "^5.7.3"
   }
 }
