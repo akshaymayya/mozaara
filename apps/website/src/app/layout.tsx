@@ -10,9 +10,9 @@ if (ReactDOM && typeof (ReactDOM as any).preconnect !== "function") {
 }
 
 import { Plus_Jakarta_Sans } from "next/font/google";
-import ConvexClientProvider from "../components/ConvexClientProvider";
 import { ThemeProvider } from "../components/ThemeProvider";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -30,31 +30,27 @@ export const metadata = {
   },
 };
 
-import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
-
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <ConvexAuthNextjsServerProvider>
-      <ConvexClientProvider>
-        <html lang="en" suppressHydrationWarning>
-          <body className={`${plusJakarta.variable} font-sans min-h-screen flex flex-col transition-colors duration-300`}>
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="dark"
-              enableSystem
-              disableTransitionOnChange={false}
-            >
-              {children}
-              <ThemeToggle />
-            </ThemeProvider>
-          </body>
-        </html>
-      </ConvexClientProvider>
-    </ConvexAuthNextjsServerProvider>
+    <ClerkProvider>
+      <html lang="en" suppressHydrationWarning>
+        <body className={`${plusJakarta.variable} font-sans min-h-screen flex flex-col transition-colors duration-300`}>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="dark"
+            enableSystem
+            disableTransitionOnChange={false}
+          >
+            {children}
+            <ThemeToggle />
+          </ThemeProvider>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }
 
