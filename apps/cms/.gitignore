@@ -5,3 +5,5 @@ payload.db
 *.db
 .env
 .env.local
+
+.vercel

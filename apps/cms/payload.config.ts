@@ -68,10 +68,16 @@ export default buildConfig({
       if (url && url.startsWith('postgres.')) {
          url = 'postgresql://' + url
       }
-      const { parse } = require('pg-connection-string')
-      const parsed = parse(url)
-      parsed.ssl = { rejectUnauthorized: false }
-      return parsed
+      
+      const parsedUrl = new URL(url)
+      return {
+        user: parsedUrl.username,
+        password: decodeURIComponent(parsedUrl.password),
+        host: parsedUrl.hostname,
+        port: parseInt(parsedUrl.port, 10),
+        database: parsedUrl.pathname.slice(1),
+        ssl: { rejectUnauthorized: false }
+      }
     })(),
     push: true,
   }),
