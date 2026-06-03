@@ -5,14 +5,14 @@ import { useConvexAuth } from 'convex/react'
 import { useAuthActions } from '@convex-dev/auth/react'
 
 export function SignedIn({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useConvexAuth()
-  if (!isAuthenticated) return null
+  const auth = useConvexAuth()
+  if (!auth || !auth.isAuthenticated) return null
   return <>{children}</>
 }
 
 export function SignedOut({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useConvexAuth()
-  if (isAuthenticated) return null
+  const auth = useConvexAuth()
+  if (auth && auth.isAuthenticated) return null
   return <>{children}</>
 }
 
