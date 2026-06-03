@@ -7,7 +7,7 @@ import {
   SignedIn,
   SignedOut,
   UserButton,
-} from '@clerk/nextjs'
+} from '../auth/AuthComponents'
 import { BrandLogo } from './BrandLogo'
 
 const nav = [

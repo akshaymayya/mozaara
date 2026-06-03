@@ -1,31 +1,41 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { authTables } from "@convex-dev/auth/server";
 
 export default defineSchema({
+  ...authTables,
   // ── USER MANAGEMENT & WATCHLISTS ──
   users: defineTable({
-    clerkId: v.string(),
-    email: v.string(),
+    // Standard auth fields required by @convex-dev/auth
     name: v.optional(v.string()),
+    image: v.optional(v.string()),
+    email: v.optional(v.string()),
+    emailVerificationTime: v.optional(v.number()),
     phone: v.optional(v.string()),
+    phoneVerificationTime: v.optional(v.number()),
+    isAnonymous: v.optional(v.boolean()),
+    
+    // Custom Mozaara fields
+    clerkId: v.optional(v.string()), // Kept optional for legacy users
     city: v.optional(v.string()),
-    isNri: v.boolean(),
+    isNri: v.optional(v.boolean()),
     nriCountry: v.optional(v.string()),
-    plan: v.string(), // "free" | "investor_pro" | "broker" | "enterprise"
+    plan: v.optional(v.string()), // "free" | "investor_pro" | "broker" | "enterprise"
     planStartDate: v.optional(v.string()),
     planEndDate: v.optional(v.string()),
-    paymentStatus: v.string(), // "active" | "inactive"
+    paymentStatus: v.optional(v.string()), // "active" | "inactive"
     razorpayCustomerId: v.optional(v.string()),
-    newsletterSubscribed: v.boolean(),
-    watchedProperties: v.array(v.string()), // Array of property slugs/ids
-    watchedCities: v.array(v.string()),
-    role: v.string(), // "user" | "admin" | "super_admin"
-    kycVerified: v.boolean(),
-    createdAt: v.string(),
-    lastLogin: v.string(),
+    newsletterSubscribed: v.optional(v.boolean()),
+    watchedProperties: v.optional(v.array(v.string())), // Array of property slugs/ids
+    watchedCities: v.optional(v.array(v.string())),
+    role: v.optional(v.string()), // "user" | "admin" | "super_admin"
+    kycVerified: v.optional(v.boolean()),
+    createdAt: v.optional(v.string()),
+    lastLogin: v.optional(v.string()),
   })
-    .index("by_clerkId", ["clerkId"])
-    .index("by_email", ["email"]),
+    .index("email", ["email"])
+    .index("phone", ["phone"])
+    .index("by_clerkId", ["clerkId"]),
 
   // ── COMMERCIAL PROPERTIES DATABASE (WITH NESTED FINANCIALS) ──
   properties: defineTable({

@@ -1,80 +1,57 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { auth } from "./auth";
 
-// ── GET USER PROFILE BY CLERK ID ──
-export const getUserByClerkId = query({
-  args: { clerkId: v.string() },
-  handler: async (ctx, args) => {
-    return await ctx.db
-      .query("users")
-      .withIndex("by_clerkId", (q) => q.eq("clerkId", args.clerkId))
-      .first();
+// ── GET CURRENT USER PROFILE ──
+export const getCurrentUser = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await auth.getUserId(ctx);
+    if (!userId) return null;
+    return await ctx.db.get(userId);
   },
 });
 
-// ── SECURELY STORE/UPSERT USER ON CLERK SESSION START ──
+// ── UPDATE USER PROFILE ──
 export const storeUser = mutation({
   args: {
-    clerkId: v.string(),
-    email: v.string(),
     name: v.optional(v.string()),
     phone: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const existing = await ctx.db
-      .query("users")
-      .withIndex("by_clerkId", (q) => q.eq("clerkId", args.clerkId))
-      .first();
+    const userId = await auth.getUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
 
+    const existing = await ctx.db.get(userId);
     const timestamp = new Date().toISOString();
 
     if (existing) {
-      // Update login timestamp
-      await ctx.db.patch(existing._id, {
+      // Update login timestamp and basic info
+      await ctx.db.patch(userId, {
         lastLogin: timestamp,
         name: args.name || existing.name,
         phone: args.phone || existing.phone,
       });
-      return existing._id;
+      return userId;
     }
-
-    // Create fresh serverless user profile (Default to Free Tuesday tier)
-    return await ctx.db.insert("users", {
-      clerkId: args.clerkId,
-      email: args.email,
-      name: args.name || "Real Estate Investor",
-      phone: args.phone,
-      isNri: false,
-      plan: "free",
-      paymentStatus: "inactive",
-      newsletterSubscribed: true,
-      watchedProperties: [],
-      watchedCities: [],
-      role: "user",
-      kycVerified: false,
-      createdAt: timestamp,
-      lastLogin: timestamp,
-    });
+    
+    return null;
   },
 });
 
 // ── TOGGLE PROPERTY WATCHLIST SUBSCRIPTION ──
 export const toggleWatchlist = mutation({
   args: {
-    clerkId: v.string(),
     propertySlug: v.string(),
   },
   handler: async (ctx, args) => {
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_clerkId", (q) => q.eq("clerkId", args.clerkId))
-      .first();
+    const userId = await auth.getUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
 
-    if (!user) {
-      throw new Error("User context not found inside serverless backend.");
-    }
+    const user = await ctx.db.get(userId);
+    if (!user) throw new Error("User not found");
 
-    const watched = [...user.watchedProperties];
+    const watched = user.watchedProperties ? [...user.watchedProperties] : [];
     const index = watched.indexOf(args.propertySlug);
 
     if (index > -1) {
@@ -83,7 +60,7 @@ export const toggleWatchlist = mutation({
       watched.push(args.propertySlug); // Add
     }
 
-    await ctx.db.patch(user._id, {
+    await ctx.db.patch(userId, {
       watchedProperties: watched,
     });
 

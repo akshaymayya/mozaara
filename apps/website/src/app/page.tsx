@@ -31,12 +31,12 @@ import {
   DollarSign
 } from "lucide-react";
 import {
-  SignInButton,
-  SignUpButton,
   SignedIn,
   SignedOut,
+  SignInButton,
+  SignUpButton,
   UserButton
-} from "@clerk/nextjs";
+} from "./components/auth/AuthComponents";
 
 // Dynamically import map component for SSR compatibility
 const MapLibreGIS = dynamic(() => import("../components/MapLibreGIS"), {
