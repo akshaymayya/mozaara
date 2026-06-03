@@ -2,7 +2,6 @@ import { buildConfig } from 'payload'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import sharp from 'sharp'
 // Uncomment when Cloudflare R2 credentials are configured:
@@ -36,15 +35,7 @@ const allowedOrigins = [
   'https://app.reintelligence.in',
 ].filter(Boolean) as string[]
 
-/** Local dev: USE_SQLITE=true needs no Postgres/Docker. Production: Postgres + DATABASE_URL. */
-const useSqlite =
-  process.env.USE_SQLITE === 'true' ||
-  process.env.DATABASE_URL?.startsWith('file:')
 
-const sqlitePath =
-  process.env.DATABASE_URL?.startsWith('file:') ?
-    process.env.DATABASE_URL
-  : `file:${path.resolve(__dirname, '.data/payload.db')}`
 
 export default buildConfig({
   // ── Server ─────────────────────────────────────────────────────────────────
@@ -68,17 +59,12 @@ export default buildConfig({
   editor: lexicalEditor({}),
 
   // ── Database ───────────────────────────────────────────────────────────────
-  db:
-    useSqlite ?
-      sqliteAdapter({
-        client: { url: sqlitePath },
-      })
-    : postgresAdapter({
-        pool: {
-          connectionString: process.env.DATABASE_URL || '',
-        },
-        push: true,
-      }),
+  db: postgresAdapter({
+    pool: {
+      connectionString: process.env.DATABASE_URL || '',
+    },
+    push: true,
+  }),
 
   // ── CORS — Only allow requests from the Mozaara frontend ─────────────────
   cors: allowedOrigins,
