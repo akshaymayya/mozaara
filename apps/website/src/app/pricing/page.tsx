@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Check, Sparkles, Lock, Clock, Users, ArrowRight, X } from "lucide-react";
+import { apiClient } from "@packages/sdk/api";
 
 interface PlanItem {
   name: string;
@@ -103,17 +104,11 @@ export default function PricingPage() {
 
     setIsSubmitting(true);
     try {
-      // Direct call to Mozaara backend subscription endpoint
-      const response = await fetch("http://localhost:5000/api/subscribe", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: email,
-          city_interest: ["Pricing Waitlist", selectedPlan || "Pro"]
-        }),
-      });
+      // Direct call to Mozaara backend subscription endpoint via SDK
+      await apiClient.subscribeNewsletter(
+        email, 
+        ["Pricing Waitlist", selectedPlan || "Pro"]
+      );
 
       // Staging success handler
       setIsSuccess(true);

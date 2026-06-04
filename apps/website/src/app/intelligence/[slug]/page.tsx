@@ -8,8 +8,8 @@ import {
   getArticleBySlug,
   getPublishedArticles,
   type Article,
-} from '../../../lib/cms'
-import { cmsMediaUrl } from '../../../lib/cms-media'
+} from '@packages/sdk/content/cms'
+import { cmsMediaUrl } from '@packages/sdk/content/cms-media'
 import { lexicalToPlainText } from '../../../lib/lexical'
 import { ArticleReader } from './ArticleReader'
 

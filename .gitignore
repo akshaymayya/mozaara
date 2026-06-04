@@ -33,3 +33,5 @@ Thumbs.db
 
 # SQLite local databases
 *.db-journal
+
+.vercel

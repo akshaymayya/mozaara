@@ -9,7 +9,7 @@ import uuid
 import json
 
 # Import custom core engines
-from packages.api.config import settings
+from apps.api.config import settings
 from packages.shared.database import get_db, SessionLocal
 from packages.shared.models import Property, FinancialMetrics, Reit, User
 from packages.analytics.financial_engine import calc_irr, calc_gross_yield, calc_net_yield, calc_cap_rate, calc_payback_period

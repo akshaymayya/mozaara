@@ -24,7 +24,7 @@ export default function ReitOverview() {
   React.useEffect(() => {
     async function loadREITs() {
       try {
-        const { getREITInsights } = await import("../../lib/cms");
+        const { getREITInsights } = await import("@packages/sdk/content/cms");
         const cmsReits = await getREITInsights();
         if (cmsReits && cmsReits.length > 0) {
           const mapped = cmsReits.map(r => ({

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
 import Link from 'next/link'
-import { getPublishedArticles } from '../../lib/cms'
+import { getPublishedArticles } from '@packages/sdk/content/cms'
 import { lexicalToPlainText } from '../../lib/lexical'
 import { SiteHeader } from '../../components/layout/SiteHeader'
 import { SiteFooter } from '../../components/layout/SiteFooter'
@@ -77,3 +77,4 @@ export default async function IntelligenceIndexPage() {
     </div>
   )
 }
+

@@ -127,7 +127,7 @@ export default function Home() {
   useEffect(() => {
     async function loadCMSData() {
       try {
-        const { getPublishedArticles, getReports, getREITInsights } = await import("../lib/cms");
+        const { getPublishedArticles, getReports, getREITInsights } = await import("@packages/sdk/content/cms");
         
         const { lexicalToPlainText } = await import("../lib/lexical");
         const cmsArticles = await getPublishedArticles();

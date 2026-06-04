@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
 import Link from 'next/link'
-import { getNewsletterEditions, getLatestNewsletterEdition } from '../../lib/cms'
+import { getNewsletterEditions, getLatestNewsletterEdition } from '@packages/sdk/content/cms'
 import { SiteHeader } from '../../components/layout/SiteHeader'
 import { SiteFooter } from '../../components/layout/SiteFooter'
 
@@ -103,3 +103,4 @@ export default async function NewsletterPage() {
     </div>
   )
 }
+

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Search, Building, MapPin, ShieldCheck, ArrowUpRight, Filter, DollarSign } from "lucide-react";
+import { apiClient } from "@packages/sdk/api";
 
 interface PropertyCard {
   property_id: string;
@@ -25,25 +26,17 @@ export default function PropertySearch() {
   const [typeFilter, setTypeFilter] = useState("all");
   const [loading, setLoading] = useState(false);
 
-  const apiBase = "http://localhost:8000/api/v1";
-
   // Dynamic search handler
   const triggerSearch = async () => {
     setLoading(true);
     try {
-      const url = new URL(`${apiBase}/public/search`);
-      if (searchQuery) url.searchParams.append("q", searchQuery);
-      if (cityFilter !== "all") url.searchParams.append("city", cityFilter);
-      if (gradeFilter !== "all") url.searchParams.append("grade", gradeFilter);
-      if (typeFilter !== "all") url.searchParams.append("type", typeFilter);
-      
-      const res = await fetch(url.toString());
-      if (res.ok) {
-        const data = await res.json();
-        setProperties(data);
-      } else {
-        setProperties(getFilteredMockData());
-      }
+      const data = await apiClient.searchProperties({
+        q: searchQuery,
+        city: cityFilter,
+        grade: gradeFilter,
+        type: typeFilter
+      });
+      setProperties(data);
     } catch (err) {
       setProperties(getFilteredMockData());
     } finally {
